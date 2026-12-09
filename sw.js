@@ -1,11 +1,12 @@
 /* Bar Chart Race Studio — service worker: cache app shell & aset untuk akses offline.
    Bump CACHE saat file berubah. */
-const CACHE = 'race-studio-v1';
+const CACHE = 'race-studio-v2';
 const CORE = [
   './',
   './index.html',
   './manifest.json',
-  './race_data.json',
+  './scenarios.json',
+  './libs/jszip.min.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
@@ -61,8 +62,8 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  /* race_data.json: network-first (isinya bisa berubah), cache sebagai fallback. */
-  if (url.pathname.endsWith('/race_data.json')) {
+  /* scenarios.json: network-first (isinya bisa berubah), cache sebagai fallback. */
+  if (url.pathname.endsWith('/scenarios.json')) {
     e.respondWith(
       fetch(req)
         .then((res) => {

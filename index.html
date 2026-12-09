@@ -13,6 +13,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="128x128" href="./icons/favicon-128.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<script src="./libs/jszip.min.js"></script>
 <style>
   @font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:swap;src:url('./fonts/poppins-400.woff2') format('woff2');}
   @font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url('./fonts/poppins-600.woff2') format('woff2');}
@@ -212,6 +213,62 @@
     .brand p{display:none;}
     .themes{grid-template-columns:repeat(2,1fr);}
   }
+
+  /* ---------- scenario picker ---------- */
+  .scen-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-height:340px;overflow-y:auto;padding-right:2px;}
+  .scen-card{
+    text-align:left;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:11px 12px;color:var(--bone);
+    transition:border-color .15s, transform .1s;
+  }
+  .scen-card:hover{border-color:#3a3a3a;}
+  .scen-card:active{transform:translateY(1px);}
+  .scen-card.active{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime) inset;}
+  .scen-cat{
+    display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;
+    color:var(--lime);border:1px solid rgba(163,184,108,.55);border-radius:999px;padding:2px 8px;margin-bottom:7px;
+  }
+  .scen-title{display:block;font-size:13px;font-weight:700;line-height:1.35;letter-spacing:.02em;}
+  .scen-meta{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--concrete);margin-top:4px;}
+  .scen-card.active .scen-meta{color:#b9b9b9;}
+  .scen-src{margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;line-height:1.6;color:var(--concrete);}
+  .scen-src b{color:var(--bone);font-weight:600;}
+  .badge{
+    display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.08em;
+    border-radius:999px;padding:3px 9px;margin-left:6px;white-space:nowrap;
+  }
+  .badge.ok{color:var(--lime);border:1px solid rgba(163,184,108,.55);}
+  .badge.est{color:#FFC24B;border:1px solid rgba(255,194,75,.55);}
+  .scen-note{margin-top:6px;font-size:11.5px;line-height:1.6;color:var(--concrete);}
+
+  /* ---------- skip intro ---------- */
+  .skip-intro{
+    position:absolute;right:12px;bottom:12px;display:none;z-index:5;
+    background:rgba(10,10,10,.85);color:var(--bone);border:1px solid var(--lime);
+    border-radius:999px;padding:8px 14px;font-size:12px;font-weight:600;letter-spacing:.03em;
+  }
+  .skip-intro.show{display:inline-block;}
+  .skip-intro:active{transform:translateY(1px);}
+
+  /* ---------- bulk download ---------- */
+  .bulk-list{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;padding-right:2px;}
+  .bulk-row{
+    display:flex;align-items:center;gap:10px;background:var(--panel);
+    border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;font-size:13px;
+  }
+  .bulk-row input{accent-color:var(--lime);width:17px;height:17px;flex:0 0 auto;}
+  .bulk-row .grow{flex:1;min-width:0;}
+  .bulk-row .nm{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bulk-row .mt{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--concrete);margin-top:1px;}
+  .bulk-row .st{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--concrete);white-space:nowrap;}
+  .bulk-row .st.done{color:var(--lime);}
+  .bulk-row .st.busy{color:#FFC24B;}
+  .bulk-row .st.fail{color:#FF9B9B;}
+  .bulk-prog{height:8px;background:#222;border-radius:99px;overflow:hidden;margin-top:10px;}
+  .bulk-prog i{display:block;height:100%;width:0%;background:var(--lime);border-radius:99px;}
+  .bulk-status{margin-top:8px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--concrete);}
+  .bulk-status b{color:var(--bone);font-weight:600;}
+  .bulk-note{margin-top:8px;font-size:11.5px;line-height:1.6;color:var(--concrete);}
 </style>
 </head>
 <body>
@@ -248,6 +305,7 @@
         <div class="line right"></div><span class="t-right">KANAN 110px</span>
       </div>
       <div class="rec" id="rec-badge"><span class="dot"></span>REC <span id="rec-time">00:00</span></div>
+      <button class="skip-intro" id="btn-skip-intro" type="button">Lewati Intro &rsaquo;</button>
     </div>
     <div class="stage-meta">
       <span>Tahun <span class="year" id="meta-year">2005</span></span>
@@ -257,13 +315,20 @@
 
   <!-- ============ CONTROLS ============ -->
   <div class="panel">
+    <section aria-label="Skenario">
+      <h2>1 &middot; Skenario &middot; <span id="scen-count">12 skenario</span></h2>
+      <div class="scen-grid" id="scen-picker" role="group" aria-label="Pilih skenario"></div>
+      <div class="scen-src" id="scen-src"></div>
+      <div class="scen-note" id="scen-note"></div>
+    </section>
+
     <section aria-label="Tema video">
-      <h2>1 &middot; Tema Video</h2>
+      <h2>2 &middot; Tema Video</h2>
       <div class="themes" id="theme-picker" role="group" aria-label="Pilih tema video"></div>
     </section>
 
     <section aria-label="Data">
-      <h2>2 &middot; Data &middot; race_data.json</h2>
+      <h2>3 &middot; Data &middot; <span id="data-scen-name">Ep. 1</span></h2>
       <div class="json-box">
         <textarea id="json-editor" spellcheck="false" aria-label="Editor JSON data"></textarea>
         <div class="json-err" id="json-err" role="alert"></div>
@@ -276,7 +341,7 @@
     </section>
 
     <section aria-label="Putar dan rekam">
-      <h2>3 &middot; Putar &amp; Rekam</h2>
+      <h2>4 &middot; Putar &amp; Rekam</h2>
       <div class="transport">
         <div class="t-row">
           <button class="btn primary big" id="btn-play" type="button">&#9654; Main</button>
@@ -303,9 +368,28 @@
       </div>
     </section>
 
+    <section aria-label="Bulk download">
+      <h2>5 &middot; Bulk Download &middot; ZIP</h2>
+      <div class="json-box">
+        <div class="bulk-list" id="bulk-list" aria-label="Pilih skenario untuk bulk download"></div>
+        <div class="row">
+          <button class="btn" id="btn-bulk-all" type="button">Pilih Semua</button>
+          <button class="btn" id="btn-bulk-none" type="button">Hapus Semua</button>
+        </div>
+        <div class="row">
+          <button class="btn primary big" id="btn-bulk" type="button">Render &amp; Download ZIP</button>
+          <button class="btn danger" id="btn-bulk-cancel" type="button" disabled>Batal</button>
+        </div>
+        <div class="bulk-prog" aria-hidden="true"><i id="bulk-fill"></i></div>
+        <div class="bulk-status" id="bulk-status">Belum ada render bulk.</div>
+        <div class="bulk-note">Bulk merender tiap skenario yang dipilih (termasuk intro card, dengan audio) secara real-time 1&times; langsung di preview — biarkan tab ini terbuka sampai selesai. Total waktu &asymp; jumlah durasi video yang dipilih.</div>
+      </div>
+    </section>
+
     <section aria-label="Opsi">
-      <h2>4 &middot; Opsi</h2>
+      <h2>6 &middot; Opsi</h2>
       <div class="opts">
+        <label class="opt"><input type="checkbox" id="chk-intro" checked><span class="grow">Intro card WHATIFSS<small>Kartu pembuka 2,5 detik di awal setiap video (preview, record, dan bulk).</small></span></label>
         <label class="opt"><input type="checkbox" id="chk-guides"><span class="grow">Tampilkan safe-zone guide<small>Garis batas aman TikTok/Reels — hanya di preview, tidak ikut terekam.</small></span></label>
         <label class="opt"><input type="checkbox" id="chk-mute"><span class="grow">Bisukan audio (mute)<small>Tick tahun, whoosh overtake, dan chime ending dimatikan.</small></span></label>
       </div>
@@ -321,7 +405,7 @@
 </main>
 
 <footer>
-  Estimasi dari berbagai sumber &middot; bukan data resmi BPS / Antam. Data Episode 1 memakai angka perkiraan yang disusun supaya masuk akal (lihat README). File data &amp; generator Python aslinya ada di <code>~/workspace/bar-chart-race-studio/</code>.
+  Data terverifikasi dari sumber resmi (Antam, BPS, Pemprov DKI, ESDM/Pertamina, BI, IDX, EIA, LBMA) — lihat daftar sumber &amp; catatan per skenario di README. Nilai 2026 memakai data terakhir yang terverifikasi karena tahun belum selesai. File data &amp; generator Python aslinya ada di <code>~/workspace/bar-chart-race-studio/</code>.
 </footer>
 
 <script>
@@ -338,25 +422,172 @@ const ROW_Y0 = 726, ROW_H = 92, BAR_H = 54;
 
 /* ---------------- default data: Episode 1 (sama dengan race_data.json) ---------------- */
 const DEFAULT_DATA = {
-  "category": "EKONOMI  •  HARGA-HARGA DI INDONESIA",
-  "endingQuestion": "Menurut lo, 2030 nanti apa yang paling gila naiknya? Tulis di komentar.",
-  "ending_seconds": 3.5,
-  "estimates": true,
-  "fps": 60,
-  "items": [
-    {"base_price": 150000, "name": "Emas Antam 1 Gram", "unit": "gram", "values": [1.0,1.12,1.3,1.6,1.85,2.2,2.6,2.7,2.45,2.4,2.5,2.8,3.0,3.15,3.45,4.4,4.55,4.7,5.1,6.9,9.2,11.33]},
-    {"base_price": 711000, "name": "UMR Jakarta", "unit": "bulan", "values": [1.0,1.1,1.21,1.34,1.47,1.62,1.78,1.96,2.16,2.38,2.62,2.89,3.18,3.5,3.86,4.25,4.68,5.15,5.67,6.25,6.88,7.59]},
-    {"base_price": 850, "name": "Indomie Goreng 1 Bungkus", "unit": "bungkus", "values": [1.0,1.07,1.14,1.23,1.31,1.4,1.49,1.59,1.7,1.82,1.94,2.07,2.2,2.35,2.5,2.66,2.83,3.14,3.36,3.6,3.85,4.12]},
-    {"base_price": 2400, "name": "Bensin Subsidi 1 Liter", "unit": "liter", "values": [1.0,1.0,1.0,2.29,1.88,1.88,1.88,1.88,2.71,3.54,3.17,2.9,3.04,3.21,3.21,3.21,3.21,4.17,4.17,4.17,4.17,4.17]},
-    {"base_price": 4000, "name": "Seporsi Bakso Gerobak", "unit": "porsi", "values": [1.0,1.07,1.15,1.24,1.33,1.43,1.53,1.65,1.77,1.9,2.04,2.19,2.36,2.53,2.72,2.92,3.14,3.37,3.62,3.89,4.18,4.5]},
-    {"base_price": 7000, "name": "Nasi Padang Komplit", "unit": "porsi", "values": [1.0,1.07,1.14,1.22,1.3,1.39,1.48,1.58,1.69,1.81,1.93,2.06,2.2,2.35,2.51,2.68,2.86,3.06,3.27,3.49,3.73,4.0]}
+  "id": "ep1",
+  "title": [
+    "SIAPA YANG NAIKNYA",
+    "PALING GILA?"
   ],
-  "milestones": {"2008": "Krisis Finansial Global", "2014": "Harga BBM Naik", "2020": "Pandemi Covid-19", "2024": "Emas Mulai Meroket", "2025": "Lonjakan Emas Berlanjut"},
-  "seconds_per_year": 1.6,
-  "subtitle": "Kelipatan harga sejak 2005  •  2005 = 1,0x",
+  "subtitle": "Kelipatan harga sejak 2010  •  2010 = 1,0x",
+  "category": "HARGA & INVESTASI",
+  "introSubtitle": "Emas, gaji, solar, dolar, dan saham — siapa yang paling gila naiknya sejak 2010?",
   "theme": "neo_brutalist",
-  "title": ["SIAPA YANG NAIKNYA", "PALING GILA?"],
-  "years": [2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026]
+  "years": [
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "seconds_per_year": 1.6,
+  "ending_seconds": 3.5,
+  "items": [
+    {
+      "name": "Emas Antam 1 Gram",
+      "unit": "gram",
+      "base_price": 471000,
+      "values": [
+        1.0,
+        1.178,
+        1.283,
+        1.155,
+        1.166,
+        1.2,
+        1.291,
+        1.374,
+        1.435,
+        1.637,
+        2.049,
+        1.992,
+        2.178,
+        2.399,
+        3.217,
+        5.31,
+        5.433
+      ]
+    },
+    {
+      "name": "UMP DKI Jakarta",
+      "unit": "bulan",
+      "base_price": 1118000,
+      "values": [
+        1.0,
+        1.154,
+        1.368,
+        1.968,
+        2.183,
+        2.415,
+        2.773,
+        3.002,
+        3.263,
+        3.525,
+        3.817,
+        3.95,
+        4.091,
+        4.384,
+        4.533,
+        4.827,
+        5.125
+      ]
+    },
+    {
+      "name": "Solar 1 Liter",
+      "unit": "liter",
+      "base_price": 4500,
+      "values": [
+        1.0,
+        1.0,
+        1.0,
+        1.222,
+        1.667,
+        1.533,
+        1.144,
+        1.144,
+        1.144,
+        1.144,
+        1.144,
+        1.144,
+        1.511,
+        1.511,
+        1.511,
+        1.511,
+        1.511
+      ]
+    },
+    {
+      "name": "Dolar AS",
+      "unit": "USD",
+      "base_price": 8991,
+      "values": [
+        1.0,
+        1.009,
+        1.076,
+        1.356,
+        1.384,
+        1.534,
+        1.494,
+        1.507,
+        1.611,
+        1.546,
+        1.569,
+        1.587,
+        1.75,
+        1.715,
+        1.798,
+        1.867,
+        2.017
+      ]
+    },
+    {
+      "name": "IHSG",
+      "unit": "poin",
+      "base_price": 3703.51,
+      "values": [
+        1.0,
+        1.032,
+        1.166,
+        1.154,
+        1.411,
+        1.24,
+        1.43,
+        1.716,
+        1.673,
+        1.701,
+        1.614,
+        1.777,
+        1.85,
+        1.964,
+        1.912,
+        2.335,
+        1.365
+      ],
+      "fmt": "points"
+    }
+  ],
+  "milestones": {
+    "2013": "Rupiah Tembus Rp12.000",
+    "2020": "Pandemi Covid-19",
+    "2022": "BBM Naik 30%",
+    "2024": "Emas Meroket",
+    "2025": "Emas Tembus Rp2,5 Jt",
+    "2026": "IHSG Anjlok 41%"
+  },
+  "endingQuestion": "Menurut lo, 2030 nanti apa yang paling gila naiknya? Tulis di komentar.",
+  "sources": "Antam (logammulia.com via Mobee/HF dataset), Pemprov DKI, ESDM/Pertamina, Bank Indonesia, IDX",
+  "sources_short": "Antam • Pemprov DKI • ESDM • BI • IDX",
+  "estimates": true,
+  "notes": "Data valid dari sumber resmi. 2026 memakai nilai terakhir yang terverifikasi (Antam 29 Okt 2026, USD/IHSG 30 Okt 2026) — tahun 2026 belum selesai. Emas Antam tidak punya deret tahunan terverifikasi sebelum 2010, jadi episode ini mulai 2010."
 };
 
 /* ---------------- themes (port 1:1 dari race_generator.py) ---------------- */
@@ -439,6 +670,9 @@ function fmtRpShort(rp){
   if (rp >= 1000) return "Rp" + Math.round(rp/1000) + "rb";
   return "Rp" + Math.round(rp);
 }
+function fmtPoints(v){ return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " poin"; }
+function fmtShortIt(it, v){ return it.fmt === 'points' ? fmtPoints(v) : fmtRpShort(v); }
+function labelFor(it, mult, absV){ return fmtMult(mult) + '  (' + (it.fmt === 'points' ? fmtPoints(absV) : fmtPrice(absV)) + ')'; }
 function fmtDur(s){ return s.toFixed(1).replace(".", ","); }
 function fmtClock(s){ const m = Math.floor(s/60), ss = Math.floor(s%60); return String(m).padStart(2,"0") + ":" + String(ss).padStart(2,"0"); }
 
@@ -573,7 +807,7 @@ class Race {
     this.milestones = {};
     for (const k of Object.keys(data.milestones || {})) this.milestones[parseInt(k, 10)] = data.milestones[k];
     this.winnerIdx = 0;
-    this.vals.forEach((v, i) => { if (v[v.length-1] > this.vals[this.winnerIdx][this.winnerIdx.length-1]) this.winnerIdx = i; });
+    this.vals.forEach((v, i) => { if (v[v.length-1] > this.vals[this.winnerIdx][this.vals[this.winnerIdx].length-1]) this.winnerIdx = i; });
     this.bg = this.buildBg();
     this.gradients = {};
     if (this.theme.bar === 'pill') this.buildGradients();
@@ -584,7 +818,7 @@ class Race {
     let maxVal = 0;
     for (const it of this.items){
       for (const v of [it.values[0], it.values[it.values.length-1]]){
-        const lab = fmtMult(v) + '  (' + fmtPrice(v * it.base_price) + ')';
+        const lab = labelFor(it, v, v * it.base_price);
         maxVal = Math.max(maxVal, textW(measureCtx, lab, vf));
       }
     }
@@ -725,20 +959,85 @@ class Race {
     }
   }
 
-  drawFrame(t){
+  drawIntro(c, progress){
+    // brand intro card (obsidian/lime) — sama untuk semua tema video
+    c.clearRect(0, 0, W, H);
+    c.fillStyle = '#0A0A0A'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = 'rgba(163,184,108,0.07)'; c.lineWidth = 1;
+    for (let x = 0; x <= W; x += 27){ c.beginPath(); c.moveTo(x+.5, 0); c.lineTo(x+.5, H); c.stroke(); }
+    for (let y = 0; y <= H; y += 27){ c.beginPath(); c.moveTo(0, y+.5); c.lineTo(W, y+.5); c.stroke(); }
+    const px = 84, py = 620, pw = W - 168, ph = 680;
+    c.fillStyle = '#111111';
+    c.beginPath();
+    if (c.roundRect) c.roundRect(px, py, pw, ph, 28); else c.rect(px, py, pw, ph);
+    c.fill();
+    c.lineWidth = 2; c.strokeStyle = '#A3B86C'; c.stroke();
+    // top row: logo W + WHATIFSS + category pill
+    const logoH = 84, logoW = logoH * 420 / 300;
+    if (wMarkImg && wMarkImg.complete && wMarkImg.naturalWidth){
+      c.drawImage(wMarkImg, px + 48, py + 52, logoW, logoH);
+    } else {
+      c.font = F('poppins-extrabold', 84); c.fillStyle = '#F2F0E9';
+      c.fillText('W', px + 48, py + 52 + 68);
+    }
+    const wf = F('poppins-extrabold', 44);
+    drawTracked(c, px + 48 + logoW + 24, py + 52 + 62, 'WHATIFSS', wf, '#F2F0E9', 8);
+    const cat = (this.d.category || '').toUpperCase();
+    if (cat){
+      const cf = F('mono-bold', 26);
+      const tw = measureTracked(c, cat, cf, 3);
+      const pillW = tw + 36, pillH = 48, pillX = px + pw - 48 - pillW, pillY = py + 52;
+      c.lineWidth = 2; c.strokeStyle = '#A3B86C';
+      c.beginPath();
+      if (c.roundRect) c.roundRect(pillX, pillY, pillW, pillH, 24); else c.rect(pillX, pillY, pillW, pillH);
+      c.stroke();
+      drawTracked(c, pillX + 18, pillY + 34, cat, cf, '#A3B86C', 3);
+    }
+    // title (wrap rapi)
+    let title = this.d.title;
+    if (typeof title === 'string') title = title.split('\n');
+    const titleTxt = title.join(' ');
+    const tf = fitFont(c, titleTxt, 'poppins-extrabold', 88, pw - 96);
+    const tlines = wrapText(c, titleTxt, tf, pw - 96);
+    let ty = py + 250;
+    c.fillStyle = '#F2F0E9';
+    for (const ln of tlines){ c.font = tf; c.fillText(ln, px + 48, ty); ty += 100; }
+    // subtitle
+    const sf = F('poppins-medium', 34);
+    const slines = wrapText(c, this.d.introSubtitle || this.d.subtitle || '', sf, pw - 96);
+    c.font = sf; c.fillStyle = '#B9B9B9';
+    for (const ln of slines){ c.fillText(ln, px + 48, ty + 10); ty += 48; }
+    // progress bar
+    const bx = px + 48, by = py + ph - 64, bw2 = pw - 96;
+    c.fillStyle = '#262626';
+    c.beginPath();
+    if (c.roundRect) c.roundRect(bx, by, bw2, 8, 4); else c.rect(bx, by, bw2, 8);
+    c.fill();
+    if (progress > 0){
+      c.fillStyle = '#A3B86C';
+      c.beginPath();
+      if (c.roundRect) c.roundRect(bx, by, Math.max(8, bw2 * progress), 8, 4); else c.rect(bx, by, Math.max(8, bw2 * progress), 8);
+      c.fill();
+    }
+  }
+
+  drawFrame(c, appT){
+    const off = INTRO_ON ? INTRO_S : 0;
+    if (INTRO_ON && appT < INTRO_S){ this.drawIntro(c, appT / INTRO_S); return; }
+    const t = appT - off;
     const th = this.theme;
-    ctx.clearRect(0, 0, W, H);
-    ctx.drawImage(this.bg, 0, 0);
-    ctx.textBaseline = 'alphabetic';
+    c.clearRect(0, 0, W, H);
+    c.drawImage(this.bg, 0, 0);
+    c.textBaseline = 'alphabetic';
     const st = this.stateAt(Math.min(t, this.raceS));
     const vals = st.vals, slots = st.slots;
 
     if (th.giantYear){
-      ctx.font = F('poppins-black', 520);
+      c.font = F('poppins-black', 520);
       const ys = String(st.year);
-      const tw = ctx.measureText(ys).width;
-      ctx.fillStyle = '#EFEFEF';
-      ctx.fillText(ys, (W - tw) / 2, 880 + 420);
+      const tw = c.measureText(ys).width;
+      c.fillStyle = '#EFEFEF';
+      c.fillText(ys, (W - tw) / 2, 880 + 420);
     }
 
     // category pill
@@ -746,41 +1045,41 @@ class Race {
     if (cat){
       const cf = F(th.labelFont, 27);
       let tw = 0;
-      ctx.font = cf;
-      for (const ch of cat) tw += ctx.measureText(ch).width + 3;
+      c.font = cf;
+      for (const ch of cat) tw += c.measureText(ch).width + 3;
       tw -= 3;
       const px = ML, py = 182, ph = 46;
       if (th.bar === 'brutal'){
-        ctx.fillStyle = '#111111'; ctx.fillRect(px+5, py+5, tw+36, ph);
-        ctx.fillStyle = th.chip; ctx.fillRect(px, py, tw+36, ph);
-        drawTracked(ctx, px+18, py+33, cat, cf, '#FFFFFF', 3);
+        c.fillStyle = '#111111'; c.fillRect(px+5, py+5, tw+36, ph);
+        c.fillStyle = th.chip; c.fillRect(px, py, tw+36, ph);
+        drawTracked(c, px+18, py+33, cat, cf, '#FFFFFF', 3);
       } else if (th.bar === 'pixel'){
-        ctx.fillStyle = '#1B2347'; ctx.fillRect(px, py, tw+36, ph);
-        ctx.lineWidth = 2; ctx.strokeStyle = th.accent; ctx.strokeRect(px+1, py+1, tw+34, ph-2);
-        drawTracked(ctx, px+18, py+33, cat, cf, th.accent, 3);
+        c.fillStyle = '#1B2347'; c.fillRect(px, py, tw+36, ph);
+        c.lineWidth = 2; c.strokeStyle = th.accent; c.strokeRect(px+1, py+1, tw+34, ph-2);
+        drawTracked(c, px+18, py+33, cat, cf, th.accent, 3);
       } else {
-        drawTracked(ctx, px, py+33, cat, cf, th.muted, 3);
+        drawTracked(c, px, py+33, cat, cf, th.muted, 3);
       }
     }
 
     // title (2 lines, auto-fit)
     let title = this.d.title;
     if (typeof title === 'string') title = title.split('\n');
-    const tf = fitFont(ctx, title.reduce((a,b)=> a.length>b.length?a:b, ''), th.titleFont, 96, CW - ML);
+    const tf = fitFont(c, title.reduce((a,b)=> a.length>b.length?a:b, ''), th.titleFont, 96, CW - ML);
     let ty = 246 + 96;
-    ctx.fillStyle = th.ink;
-    for (const line of title){ ctx.font = tf; ctx.fillText(line, ML, ty); ty += 102; }
+    c.fillStyle = th.ink;
+    for (const line of title){ c.font = tf; c.fillText(line, ML, ty); ty += 102; }
 
     // subtitle
-    ctx.font = F(th.bodyFont, 33); ctx.fillStyle = th.muted;
-    ctx.fillText(this.d.subtitle || '', ML, 458 + 33);
+    c.font = F(th.bodyFont, 33); c.fillStyle = th.muted;
+    c.fillText(this.d.subtitle || '', ML, 458 + 33);
 
     // big year + progress
-    ctx.font = F(th.titleFont, 140); ctx.fillStyle = th.yearColor;
-    ctx.fillText(String(st.year), ML, 508 + 140);
-    ctx.fillStyle = th.progressTrack; ctx.fillRect(ML, 692, CW - ML, 12);
+    c.font = F(th.titleFont, 140); c.fillStyle = th.yearColor;
+    c.fillText(String(st.year), ML, 508 + 140);
+    c.fillStyle = th.progressTrack; c.fillRect(ML, 692, CW - ML, 12);
     const pw = (CW - ML) * st.progress;
-    if (pw > 2){ ctx.fillStyle = th.progressFill; ctx.fillRect(ML, 692, pw, 12); }
+    if (pw > 2){ c.fillStyle = th.progressFill; c.fillRect(ML, 692, pw, 12); }
 
     // bars pass 1 (worst rank first)
     const maxv = Math.max(...vals) > 0 ? Math.max(...vals) : 1;
@@ -788,10 +1087,10 @@ class Race {
     const vrank = new Array(this.n);
     vals.map((v,i)=>i).sort((a,b)=> vals[b]-vals[a]).forEach((idx,r)=> vrank[idx]=r);
     if (th.bar === 'vintage'){
-      ctx.strokeStyle = '#C9BFA5'; ctx.lineWidth = 1;
+      c.strokeStyle = '#C9BFA5'; c.lineWidth = 1;
       for (let k = 0; k < this.n - 1; k++){
         const dy = ROW_Y0 + (k+1)*ROW_H - 8;
-        ctx.beginPath(); ctx.moveTo(ML, dy); ctx.lineTo(CW, dy); ctx.stroke();
+        c.beginPath(); c.moveTo(ML, dy); c.lineTo(CW, dy); c.stroke();
       }
     }
     const barW = {};
@@ -802,7 +1101,7 @@ class Race {
       const col = th.palette[idxItem % th.palette.length];
       const bw = this.barMaxW * (vals[idxItem] / maxv);
       barW[idxItem] = bw;
-      this.drawBar(ctx, this.barX, slotY + (ROW_H - BAR_H)/2, bw, col, idxItem);
+      this.drawBar(c, this.barX, slotY + (ROW_H - BAR_H)/2, bw, col, idxItem);
     }
     // pass 2: text on top, hide trailing label mid-swap
     const keepText = {};
@@ -822,17 +1121,17 @@ class Race {
       const col = th.palette[idxItem % th.palette.length];
       const bw = barW[idxItem];
       const rank = vrank[idxItem];
-      ctx.font = nf; ctx.fillStyle = th.nameColor;
-      ctx.fillText(it.name, ML, cy + 9);
+      c.font = nf; c.fillStyle = th.nameColor;
+      c.fillText(it.name, ML, cy + 9);
       const [r,g,b] = hexRgb(col);
       const lum = (0.299*r + 0.587*g + 0.114*b) / 255;
-      ctx.font = rf; ctx.fillStyle = lum > 0.55 ? '#111111' : '#FFFFFF';
-      ctx.fillText(String(rank+1), this.barX + 12, cy + 8);
-      if (rank === 0) this.drawCrown(ctx, this.barX + 26, slotY + (ROW_H - BAR_H)/2 - 16, 30, 17);
+      c.font = rf; c.fillStyle = lum > 0.55 ? '#111111' : '#FFFFFF';
+      c.fillText(String(rank+1), this.barX + 12, cy + 8);
+      if (rank === 0) this.drawCrown(c, this.barX + 26, slotY + (ROW_H - BAR_H)/2 - 16, 30, 17);
       const price = vals[idxItem] * it.base_price;
-      const label = fmtMult(vals[idxItem]) + '  (' + fmtPrice(price) + ')';
-      ctx.font = vf; ctx.fillStyle = th.valueColor;
-      ctx.fillText(label, this.barX + bw + 14, cy + 10);
+      const label = labelFor(it, vals[idxItem], price);
+      c.font = vf; c.fillStyle = th.valueColor;
+      c.fillText(label, this.barX + bw + 14, cy + 10);
     }
 
     // milestone banner
@@ -847,97 +1146,88 @@ class Race {
       const bf = F(th.bodyFont, 35);
       const txt = st.year + ': ' + ms;
       if (th.bar === 'brutal'){
-        ctx.fillStyle = '#111111'; ctx.fillRect(bx0+6, by0+6, bw2, bh);
-        ctx.fillStyle = th.bannerBg; ctx.fillRect(bx0, by0, bw2, bh);
-        ctx.lineWidth = 4; ctx.strokeStyle = '#111111'; ctx.strokeRect(bx0+2, by0+2, bw2-4, bh-4);
-        this.drawBolt(ctx, bx0+44, by0+bh/2, 34, th.bannerInk);
-        ctx.font = bf; ctx.fillStyle = th.bannerInk; ctx.fillText(txt, bx0+76, by0+59);
+        c.fillStyle = '#111111'; c.fillRect(bx0+6, by0+6, bw2, bh);
+        c.fillStyle = th.bannerBg; c.fillRect(bx0, by0, bw2, bh);
+        c.lineWidth = 4; c.strokeStyle = '#111111'; c.strokeRect(bx0+2, by0+2, bw2-4, bh-4);
+        this.drawBolt(c, bx0+44, by0+bh/2, 34, th.bannerInk);
+        c.font = bf; c.fillStyle = th.bannerInk; c.fillText(txt, bx0+76, by0+59);
       } else if (th.bar === 'pixel'){
-        ctx.fillStyle = th.bannerBg; ctx.fillRect(bx0, by0, bw2, bh);
-        ctx.lineWidth = 3; ctx.strokeStyle = '#E8ECFF'; ctx.strokeRect(bx0+1.5, by0+1.5, bw2-3, bh-3);
-        this.drawBolt(ctx, bx0+44, by0+bh/2, 34, th.bannerInk);
-        ctx.font = bf; ctx.fillStyle = th.bannerInk; ctx.fillText(txt, bx0+76, by0+59);
+        c.fillStyle = th.bannerBg; c.fillRect(bx0, by0, bw2, bh);
+        c.lineWidth = 3; c.strokeStyle = '#E8ECFF'; c.strokeRect(bx0+1.5, by0+1.5, bw2-3, bh-3);
+        this.drawBolt(c, bx0+44, by0+bh/2, 34, th.bannerInk);
+        c.font = bf; c.fillStyle = th.bannerInk; c.fillText(txt, bx0+76, by0+59);
       } else if (th.bar === 'vintage'){
-        ctx.fillStyle = th.bannerBg; ctx.fillRect(bx0, by0, bw2, bh);
-        ctx.lineWidth = 2; ctx.strokeStyle = '#EFE8D8'; ctx.strokeRect(bx0+1, by0+1, bw2-2, bh-2);
-        this.drawBolt(ctx, bx0+44, by0+bh/2, 34, th.bannerInk);
-        ctx.font = bf; ctx.fillStyle = th.bannerInk; ctx.fillText(txt, bx0+76, by0+59);
+        c.fillStyle = th.bannerBg; c.fillRect(bx0, by0, bw2, bh);
+        c.lineWidth = 2; c.strokeStyle = '#EFE8D8'; c.strokeRect(bx0+1, by0+1, bw2-2, bh-2);
+        this.drawBolt(c, bx0+44, by0+bh/2, 34, th.bannerInk);
+        c.font = bf; c.fillStyle = th.bannerInk; c.fillText(txt, bx0+76, by0+59);
       } else {
-        ctx.fillStyle = th.bannerBg;
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(bx0, by0, bw2, bh, 20); else ctx.rect(bx0, by0, bw2, bh);
-        ctx.fill();
-        this.drawBolt(ctx, bx0+44, by0+bh/2, 34, th.bannerInk);
-        ctx.font = bf; ctx.fillStyle = th.bannerInk; ctx.fillText(txt, bx0+76, by0+59);
+        c.fillStyle = th.bannerBg;
+        c.beginPath();
+        if (c.roundRect) c.roundRect(bx0, by0, bw2, bh, 20); else c.rect(bx0, by0, bw2, bh);
+        c.fill();
+        this.drawBolt(c, bx0+44, by0+bh/2, 34, th.bannerInk);
+        c.font = bf; c.fillStyle = th.bannerInk; c.fillText(txt, bx0+76, by0+59);
       }
     }
 
-    // disclaimer
+    // disclaimer / sumber data
     if (this.d.estimates){
-      ctx.font = F(this.tname !== 'vintage_news' ? 'poppins-medium' : 'serif', 23);
-      ctx.fillStyle = th.muted;
-      ctx.fillText('Estimasi dari berbagai sumber  •  Bukan data resmi BPS / Antam', ML, 1472 + 23);
+      c.font = F(this.tname !== 'vintage_news' ? 'poppins-medium' : 'serif', 23);
+      c.fillStyle = th.muted;
+      c.fillText('Nilai 2026: data terakhir yang terverifikasi  •  Tahun belum selesai', ML, 1472 + 23);
+    } else if (this.d.sources_short){
+      c.font = F(this.tname !== 'vintage_news' ? 'poppins-medium' : 'serif', 23);
+      c.fillStyle = th.muted;
+      c.fillText('Sumber: ' + this.d.sources_short, ML, 1472 + 23);
     }
 
-    // ending card
+    // ending card — panel gelap ala intro card (sama untuk semua tema)
     if (t >= this.raceS){
       const a = Math.min(1, (t - this.raceS) / 0.5);
-      ctx.globalAlpha = 0.88 * a; ctx.fillStyle = th.bg; ctx.fillRect(0, 0, W, H);
-      ctx.globalAlpha = 1;
+      c.globalAlpha = 0.88 * a; c.fillStyle = th.bg; c.fillRect(0, 0, W, H);
+      c.globalAlpha = 1;
       const w = this.items[this.winnerIdx];
       const wv = this.vals[this.winnerIdx][this.vals[this.winnerIdx].length-1];
       const wprice = wv * w.base_price;
       const cx0 = ML, cx1 = CW, cy0 = 620, cy1 = 1300, ccx = (cx0+cx1)/2;
-      if (th.bar === 'brutal'){
-        ctx.fillStyle = '#111111'; ctx.fillRect(cx0+8, cy0+8, cx1-cx0, cy1-cy0);
-        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(cx0, cy0, cx1-cx0, cy1-cy0);
-        ctx.lineWidth = 5; ctx.strokeStyle = '#111111'; ctx.strokeRect(cx0+2.5, cy0+2.5, cx1-cx0-5, cy1-cy0-5);
-      } else if (th.bar === 'pixel'){
-        ctx.fillStyle = '#151B3D'; ctx.fillRect(cx0, cy0, cx1-cx0, cy1-cy0);
-        ctx.lineWidth = 4; ctx.strokeStyle = '#FFD23F'; ctx.strokeRect(cx0+2, cy0+2, cx1-cx0-4, cy1-cy0-4);
-      } else if (th.bar === 'vintage'){
-        ctx.fillStyle = '#F7F1E2'; ctx.fillRect(cx0, cy0, cx1-cx0, cy1-cy0);
-        ctx.lineWidth = 2; ctx.strokeStyle = '#2B2620'; ctx.strokeRect(cx0+10, cy0+10, cx1-cx0-20, cy1-cy0-20);
-        ctx.lineWidth = 3; ctx.strokeRect(cx0+1.5, cy0+1.5, cx1-cx0-3, cy1-cy0-3);
-      } else {
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(cx0, cy0, cx1-cx0, cy1-cy0, 36); else ctx.rect(cx0, cy0, cx1-cx0, cy1-cy0);
-        ctx.fill();
-        ctx.lineWidth = 2; ctx.strokeStyle = '#E5E7EB'; ctx.stroke();
+      c.fillStyle = '#101010';
+      c.beginPath();
+      if (c.roundRect) c.roundRect(cx0, cy0, cx1-cx0, cy1-cy0, 28); else c.rect(cx0, cy0, cx1-cx0, cy1-cy0);
+      c.fill();
+      c.lineWidth = 2; c.strokeStyle = '#A3B86C'; c.stroke();
+      const lw2 = 56, lh2 = 40;
+      if (wMarkImg && wMarkImg.complete && wMarkImg.naturalWidth){
+        c.drawImage(wMarkImg, ccx - lw2/2, cy0 + 34, lw2, lh2);
       }
-      const lf = F(th.labelFont, 30);
-      const lab = 'JUARA #1  •  KENAIKAN TERTINGGI';
-      const lw = measureTracked(ctx, lab, lf, 3);
-      drawTracked(ctx, ccx - lw/2, cy0+70, lab, lf, th.muted, 3);
-      this.drawCrown(ctx, ccx, cy0+100, 92, 52, '#FACC15', th.ink);
+      const lf = F('mono-bold', 28);
+      const lab = 'JUARA #1  \u2022  KENAIKAN TERTINGGI';
+      const lwid = measureTracked(c, lab, lf, 3);
+      drawTracked(c, ccx - lwid/2, cy0 + 128, lab, lf, '#A3B86C', 3);
+      this.drawCrown(c, ccx, cy0 + 152, 92, 52, '#FACC15', '#111111');
       const wname = w.name.toUpperCase();
-      const wfnt = fitFont(ctx, wname, th.titleFont, 78, cx1-cx0-80);
-      ctx.font = wfnt; ctx.fillStyle = th.ink;
-      ctx.fillText(wname, ccx - ctx.measureText(wname).width/2, cy0+168+78);
+      const wfnt = fitFont(c, wname, th.titleFont, 72, cx1-cx0-80);
+      c.font = wfnt; c.fillStyle = '#F2F0E9';
+      c.fillText(wname, ccx - c.measureText(wname).width/2, cy0 + 300);
       const mf = F(th.titleFont, 132);
       const msTxt = fmtMult(wv);
-      ctx.font = mf;
-      let mcol = th.palette[this.winnerIdx % th.palette.length];
-      if (this.tname === 'neo_brutalist') mcol = '#111111';
-      ctx.fillStyle = mcol;
-      ctx.fillText(msTxt, ccx - ctx.measureText(msTxt).width/2, cy0+252+132);
-      const sub = fmtRpShort(w.base_price) + ' jadi ' + fmtRpShort(wprice) + ' dalam 21 tahun';
+      c.font = mf; c.fillStyle = '#A3B86C';
+      c.fillText(msTxt, ccx - c.measureText(msTxt).width/2, cy0 + 300 + 132);
+      const sub = fmtShortIt(w, w.base_price) + ' jadi ' + fmtShortIt(w, wprice) + ' dalam ' + (this.years.length - 1) + ' tahun';
       const sbf = F(th.bodyFont, 36);
-      ctx.font = sbf; ctx.fillStyle = th.muted;
-      ctx.fillText(sub, ccx - ctx.measureText(sub).width/2, cy0+402+36);
+      c.font = sbf; c.fillStyle = '#A8A8A8';
+      c.fillText(sub, ccx - c.measureText(sub).width/2, cy0 + 300 + 132 + 56);
       const qf = F(th.bodyFont, 34);
-      const qlines = wrapText(ctx, this.d.endingQuestion || '', qf, cx1-cx0-120);
+      const qlines = wrapText(c, this.d.endingQuestion || '', qf, cx1-cx0-120);
       let qy = cy1 - 148 - (qlines.length-1)*44 + 34;
-      ctx.font = qf; ctx.fillStyle = th.ink;
+      c.font = qf; c.fillStyle = '#F2F0E9';
       for (const ln of qlines){
-        ctx.fillText(ln, ccx - ctx.measureText(ln).width/2, qy);
+        c.fillText(ln, ccx - c.measureText(ln).width/2, qy);
         qy += 44;
       }
     }
   }
-}
-</script>
+}</script>
 
 <script>
 'use strict';
@@ -951,7 +1241,24 @@ const els = {
   editor: $('json-editor'), err: $('json-err'), ok: $('json-ok'),
   guides: $('chk-guides'), mute: $('chk-mute'), safezone: $('safezone'),
   install: $('btn-install'), recHint: $('rec-hint'),
+  scenPicker: $('scen-picker'), scenSrc: $('scen-src'), scenNote: $('scen-note'),
+  scenCount: $('scen-count'), dataScenName: $('data-scen-name'),
+  skipIntro: $('btn-skip-intro'), chkIntro: $('chk-intro'),
+  bulkList: $('bulk-list'), bulkAll: $('btn-bulk-all'), bulkNone: $('btn-bulk-none'),
+  bulkBtn: $('btn-bulk'), bulkCancel: $('btn-bulk-cancel'),
+  bulkFill: $('bulk-fill'), bulkStatus: $('bulk-status'),
 };
+
+const INTRO_S = 2.5;
+let INTRO_ON = true;
+let scenarios = [];
+let shippedScenarios = [];
+let currentScenarioId = 'ep1';
+let wMarkImg = null;
+let bulkRunning = false;
+let bulkCancelFlag = false;
+const introOff = () => INTRO_ON ? INTRO_S : 0;
+const appTotal = () => race ? introOff() + race.totalS : 0;
 
 let race = null;
 let themeName = 'neo_brutalist';
@@ -965,24 +1272,26 @@ let chimeDone = false;
 let fontsReady = false;
 
 /* recording */
-let recorder = null, recChunks = [], recording = false, recStream = null, recStartWall = 0, recTimer = null;
+let recording = false, recStartWall = 0, recTimer = null;
+let recCtx = null; // { rec, chunks, stream, single, done, resolve }
 
 function loadRace(data, theme){
   race = new Race(data, theme);
   themeName = theme;
   simTime = 0; playing = false; lastYearShown = null; overtakePtr = 0; chimeDone = false;
-  els.metaDur.textContent = fmtDur(race.totalS) + ' dtk';
-  els.tTotal.textContent = fmtDur(race.totalS);
+  els.metaDur.textContent = fmtDur(appTotal()) + ' dtk';
+  els.tTotal.textContent = fmtDur(appTotal());
   els.metaTheme.textContent = theme;
   updateDurEst();
   updatePlayBtn();
-  race.drawFrame(0);
+  race.drawFrame(ctx, 0);
   updateHud();
+  updateScenarioMeta();
 }
 
 function updateDurEst(){
   if (!race) return;
-  els.durEst.textContent = fmtDur(race.totalS / speed) + ' dtk @' + speed + '×';
+  els.durEst.textContent = fmtDur(appTotal() / speed) + ' dtk @' + speed + '×';
 }
 
 function updatePlayBtn(){
@@ -991,10 +1300,13 @@ function updatePlayBtn(){
 
 function updateHud(){
   if (!race) return;
-  const st = race.stateAt(Math.min(simTime, race.raceS));
+  const rt = Math.max(0, Math.min(simTime - introOff(), race.raceS));
+  const st = race.stateAt(rt);
   els.metaYear.textContent = st.year;
-  els.tCur.textContent = fmtDur(Math.min(simTime, race.totalS));
-  els.progFill.style.width = (100 * Math.min(simTime, race.totalS) / race.totalS) + '%';
+  els.tCur.textContent = fmtDur(Math.min(simTime, appTotal()));
+  els.progFill.style.width = (100 * Math.min(simTime, appTotal()) / appTotal()) + '%';
+  const showSkip = INTRO_ON && simTime < INTRO_S && !recording && !bulkRunning;
+  els.skipIntro.classList.toggle('show', showSkip);
 }
 
 function tickLoop(ts){
@@ -1004,20 +1316,21 @@ function tickLoop(ts){
     if (!lastTs) lastTs = ts;
     const dt = Math.min(0.1, (ts - lastTs) / 1000);
     lastTs = ts;
-    const prev = simTime;
-    const cap = recording ? race.raceS + 4 : race.totalS;
+    const prevRaceT = Math.max(0, simTime - introOff());
+    const cap = recording ? introOff() + race.raceS + 4 : appTotal();
     simTime = Math.min(cap, simTime + dt * speed);
-    const st = race.stateAt(Math.min(simTime, race.raceS));
+    const raceT = Math.max(0, Math.min(simTime - introOff(), race.raceS));
+    const st = race.stateAt(raceT);
     if (lastYearShown !== null && st.year !== lastYearShown){
       AudioSys.tick(race.theme.chiptune);
     }
     lastYearShown = st.year;
     const ots = race.overtakeTimes();
-    while (overtakePtr < ots.length && ots[overtakePtr] <= simTime){
-      if (ots[overtakePtr] > prev) AudioSys.whoosh(race.theme.chiptune);
+    while (overtakePtr < ots.length && ots[overtakePtr] <= raceT){
+      if (ots[overtakePtr] > prevRaceT) AudioSys.whoosh(race.theme.chiptune);
       overtakePtr++;
     }
-    if (!chimeDone && simTime >= race.raceS){
+    if (!chimeDone && raceT >= race.raceS){
       chimeDone = true;
       AudioSys.chime(race.theme.chiptune);
     }
@@ -1029,7 +1342,7 @@ function tickLoop(ts){
   } else {
     lastTs = 0;
   }
-  race.drawFrame(simTime);
+  race.drawFrame(ctx, simTime);
   updateHud();
 }
 
@@ -1089,6 +1402,15 @@ function validateData(d){
     }
   }
   if (d.endingQuestion !== undefined && typeof d.endingQuestion !== 'string') bad('endingQuestion', 'harus string.');
+  if (d.introSubtitle !== undefined && typeof d.introSubtitle !== 'string') bad('introSubtitle', 'harus string.');
+  if (d.sources !== undefined && typeof d.sources !== 'string') bad('sources', 'harus string.');
+  if (d.sources_short !== undefined && typeof d.sources_short !== 'string') bad('sources_short', 'harus string.');
+  if (d.notes !== undefined && typeof d.notes !== 'string') bad('notes', 'harus string.');
+  if (d.estimates !== undefined && typeof d.estimates !== 'boolean') bad('estimates', 'harus boolean.');
+  if (d.id !== undefined && typeof d.id !== 'string') bad('id', 'harus string.');
+  d.items.forEach((it, i) => {
+    if (it.fmt !== undefined && it.fmt !== 'points' && it.fmt !== 'rp') bad('items[' + i + '].fmt', 'hanya "points" atau "rp".');
+  });
   return d;
 }
 
@@ -1108,10 +1430,158 @@ function applyData(){
     return false;
   }
   const th = parsed.theme && THEMES[parsed.theme] ? parsed.theme : themeName;
+  currentScenarioId = (parsed.id && shippedScenarios.some(s => s.id === parsed.id)) ? parsed.id : 'custom';
   loadRace(parsed, th);
   document.querySelectorAll('.theme-card').forEach(el => el.classList.toggle('active', el.dataset.theme === th));
   showOk();
   return true;
+}
+
+/* ---------------- scenario picker ---------------- */
+function scenTitle(sc){
+  const t = sc.title;
+  return Array.isArray(t) ? t.join(' ') : String(t);
+}
+function buildScenarioPicker(){
+  const wrap = els.scenPicker;
+  wrap.innerHTML = '';
+  els.scenCount.textContent = scenarios.length + ' skenario';
+  for (const sc of scenarios){
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'scen-card' + (sc.id === currentScenarioId ? ' active' : '');
+    b.dataset.scen = sc.id;
+    const y0 = sc.years[0], y1 = sc.years[sc.years.length - 1];
+    b.innerHTML = `<span class="scen-cat">${(sc.category || '').toUpperCase()}</span>
+      <span class="scen-title">${scenTitle(sc)}</span>
+      <span class="scen-meta">${y0}–${y1} &middot; ${sc.items.length} item &middot; ${sc.theme}</span>`;
+    b.addEventListener('click', () => selectScenario(sc.id));
+    wrap.appendChild(b);
+  }
+}
+function selectScenario(id){
+  const sc = scenarios.find(s => s.id === id);
+  if (!sc) return;
+  if (recording) stopRecording(false);
+  currentScenarioId = id;
+  els.editor.value = JSON.stringify(sc, null, 2);
+  const th = sc.theme && THEMES[sc.theme] ? sc.theme : themeName;
+  loadRace(sc, th);
+  document.querySelectorAll('.theme-card').forEach(el => el.classList.toggle('active', el.dataset.theme === th));
+  document.querySelectorAll('.scen-card').forEach(el => el.classList.toggle('active', el.dataset.scen === id));
+  hideMsgs();
+}
+function updateScenarioMeta(){
+  if (!race) return;
+  const d = race.d;
+  const name = d.id ? d.id : 'custom';
+  els.dataScenName.textContent = name === 'custom' ? 'custom' : name;
+  document.querySelectorAll('.scen-card').forEach(el => el.classList.toggle('active', el.dataset.scen === currentScenarioId));
+  if (d.sources){
+    const badge = d.estimates
+      ? '<span class="badge est">Sebagian estimasi</span>'
+      : '<span class="badge ok">Data terverifikasi</span>';
+    els.scenSrc.innerHTML = '<b>Sumber:</b> ' + d.sources + badge;
+  } else {
+    els.scenSrc.innerHTML = '';
+  }
+  els.scenNote.textContent = d.notes || '';
+}
+
+/* ---------------- bulk download ---------------- */
+function buildBulkList(){
+  const wrap = els.bulkList;
+  wrap.innerHTML = '';
+  for (const sc of scenarios){
+    const row = document.createElement('label');
+    row.className = 'bulk-row';
+    const y0 = sc.years[0], y1 = sc.years[sc.years.length - 1];
+    row.innerHTML = `<input type="checkbox" data-bulk="${sc.id}" checked>
+      <span class="grow"><span class="nm">${scenTitle(sc)}</span>
+      <span class="mt">${y0}–${y1} &middot; ${sc.items.length} item &middot; ${sc.theme}</span></span>
+      <span class="st" data-bulk-st="${sc.id}">&mdash;</span>`;
+    wrap.appendChild(row);
+  }
+}
+function bulkSelected(){
+  return [...document.querySelectorAll('[data-bulk]')].filter(c => c.checked).map(c => c.dataset.bulk);
+}
+function setBulkStatus(id, txt, cls){
+  const el = document.querySelector(`[data-bulk-st="${id}"]`);
+  if (el){ el.textContent = txt; el.className = 'st' + (cls ? ' ' + cls : ''); }
+}
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+/* Bulk merender di canvas UTAMA secara real-time 1x (bukan offscreen):
+   canvas offscreen tidak di-paint compositor, jadi captureStream-nya
+   kehilangan sebagian besar frame (probe: 88/810 frame). Di canvas utama,
+   MediaRecorder menangkap semua frame seperti alur Record tunggal. */
+async function renderOneBulk(sc){
+  const prevSpeed = speed;
+  speed = 1;
+  document.querySelectorAll('#speed-seg button').forEach(b => b.classList.toggle('active', b.dataset.speed === '1'));
+  selectScenario(sc.id);
+  await sleep(150);
+  const c = beginRecording({ single: false });
+  if (!c){ speed = prevSpeed; return null; }
+  const blob = await c.done;
+  speed = prevSpeed;
+  document.querySelectorAll('#speed-seg button').forEach(b => b.classList.toggle('active', String(speed) === b.dataset.speed));
+  if (bulkCancelFlag) return null;
+  return blob;
+}
+
+async function runBulk(){
+  if (bulkRunning || recording) return;
+  const ids = bulkSelected();
+  if (!ids.length){ els.bulkStatus.innerHTML = 'Pilih minimal 1 skenario dulu.'; return; }
+  if (typeof JSZip === 'undefined'){ els.bulkStatus.innerHTML = 'JSZip gagal dimuat — muat ulang halaman.'; return; }
+  bulkRunning = true; bulkCancelFlag = false;
+  els.bulkBtn.disabled = true; els.record.disabled = true;
+  els.bulkCancel.disabled = false;
+  playing = false; updatePlayBtn();
+  const prevScenarioId = currentScenarioId;
+  const zip = new JSZip();
+  const d0 = new Date(), p = (n) => String(n).padStart(2, '0');
+  const stamp = d0.getFullYear() + p(d0.getMonth()+1) + p(d0.getDate()) + '-' + p(d0.getHours()) + p(d0.getMinutes()) + p(d0.getSeconds());
+  let done = 0, failed = 0;
+  const tStart = Date.now();
+  const progTimer = setInterval(() => {
+    if (!race) return;
+    const f = Math.min(1, Math.max(0, simTime / appTotal()));
+    els.bulkFill.style.width = (100 * (done + f) / ids.length) + '%';
+  }, 250);
+  for (const id of ids){
+    if (bulkCancelFlag) break;
+    const sc = scenarios.find(s => s.id === id);
+    if (!sc){ failed++; continue; }
+    setBulkStatus(id, 'Merender…', 'busy');
+    els.bulkStatus.innerHTML = `Merender <b>${done + 1}/${ids.length}</b> — ${scenTitle(sc)} (live di preview)…`;
+    const t1 = Date.now();
+    const blob = await renderOneBulk(sc);
+    if (bulkCancelFlag) break;
+    if (!blob){ failed++; setBulkStatus(id, 'Gagal', 'fail'); continue; }
+    const secs = ((Date.now() - t1) / 1000).toFixed(1);
+    zip.file(id + '.webm', blob);
+    done++;
+    setBulkStatus(id, 'Selesai ✓ ' + secs + ' dtk', 'done');
+    els.bulkFill.style.width = (100 * done / ids.length) + '%';
+  }
+  clearInterval(progTimer);
+  const mins = ((Date.now() - tStart) / 1000).toFixed(1);
+  if (done > 0 && !bulkCancelFlag){
+    const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+    downloadBlob(blob, 'race-studio-bulk-' + stamp + '.zip');
+    els.bulkStatus.innerHTML = `Selesai: <b>${done}/${ids.length}</b> video dalam ZIP (${mins} dtk total)${failed ? ' — ' + failed + ' gagal' : ''}. File langsung terunduh.`;
+  } else if (bulkCancelFlag){
+    els.bulkStatus.innerHTML = `Dibatalkan: <b>${done}/${ids.length}</b> selesai sebelum batal (${mins} dtk).`;
+  } else {
+    els.bulkStatus.innerHTML = 'Bulk gagal — tidak ada video yang berhasil dirender.';
+  }
+  bulkRunning = false;
+  els.bulkBtn.disabled = false; els.record.disabled = false;
+  els.bulkCancel.disabled = true;
+  if (prevScenarioId && prevScenarioId !== currentScenarioId) selectScenario(prevScenarioId);
 }
 
 /* ---------------- recording ---------------- */
@@ -1129,42 +1599,51 @@ function downloadBlob(blob, name){
   document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
-function startRecording(){
-  if (recording) return;
-  if (!race) return;
+function beginRecording(opts){
+  if (recording || !race) return null;
   AudioSys.ensure();
   simTime = 0; lastYearShown = null; overtakePtr = 0; chimeDone = false;
-  race.drawFrame(0); updateHud();
+  race.drawFrame(ctx, 0); updateHud();
   const vStream = canvas.captureStream(FPS);
   const tracks = [...vStream.getVideoTracks()];
   if (AudioSys.recDest) tracks.push(...AudioSys.recDest.stream.getAudioTracks());
-  recStream = new MediaStream(tracks);
+  const stream = new MediaStream(tracks);
   const mime = pickMime();
+  let rec;
   try {
-    recorder = mime ? new MediaRecorder(recStream, { mimeType: mime, videoBitsPerSecond: 14_000_000 }) : new MediaRecorder(recStream);
+    rec = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 14_000_000 }) : new MediaRecorder(stream);
   } catch (e){
     alert('MediaRecorder gagal dimulai: ' + e.message);
-    return;
+    return null;
   }
-  recChunks = [];
-  recorder.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
-  recorder.onstop = () => {
-    if (!recChunks.length) return;
-    const type = (recorder && recorder.mimeType) || 'video/webm';
-    const ext = type.includes('mp4') ? 'mp4' : 'webm';
-    const blob = new Blob(recChunks, { type });
-    const d = new Date(), p = (n) => String(n).padStart(2, '0');
-    downloadBlob(blob, 'race-' + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.' + ext);
+  const c = { rec, chunks: [], stream, single: !!opts.single, done: null, resolve: null };
+  c.done = new Promise(res => { c.resolve = res; });
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) c.chunks.push(e.data); };
+  rec.onstop = () => {
+    const type = (rec && rec.mimeType) || 'video/webm';
+    const blob = c.chunks.length ? new Blob(c.chunks, { type }) : null;
+    c.resolve(blob);
+    if (c.single && blob){
+      const ext = type.includes('mp4') ? 'mp4' : 'webm';
+      const d = new Date(), p = (n) => String(n).padStart(2, '0');
+      downloadBlob(blob, 'race-' + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.' + ext);
+    }
   };
-  recorder.start(250);
+  rec.start(250);
+  recCtx = c;
   recording = true;
   recStartWall = Date.now();
   els.recBadge.classList.add('on');
+  recTimer = setInterval(() => { els.recTime.textContent = fmtClock((Date.now() - recStartWall) / 1000); }, 250);
+  playing = true; updatePlayBtn();
+  return c;
+}
+function startRecording(){
+  const c = beginRecording({ single: true });
+  if (!c) return;
   els.record.textContent = '■ Stop & Download';
   els.record.classList.add('danger');
   els.recHint.textContent = 'Merekam… berhenti otomatis 4 dtk setelah ending card muncul.';
-  recTimer = setInterval(() => { els.recTime.textContent = fmtClock((Date.now() - recStartWall) / 1000); }, 250);
-  playing = true; updatePlayBtn();
 }
 function stopRecording(auto){
   if (!recording) return;
@@ -1173,11 +1652,13 @@ function stopRecording(auto){
   els.recBadge.classList.remove('on');
   els.record.textContent = '● Record & Download Video';
   els.record.classList.remove('danger');
-  els.recHint.textContent = auto
-    ? 'Rekaman selesai — file langsung terunduh.'
-    : 'Rekaman dihentikan — file langsung terunduh.';
-  try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
-  try { if (recStream) recStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+  if (!bulkRunning){
+    els.recHint.textContent = auto
+      ? 'Rekaman selesai — file langsung terunduh.'
+      : 'Rekaman dihentikan — file langsung terunduh.';
+  }
+  try { if (recCtx && recCtx.rec.state !== 'inactive') recCtx.rec.stop(); } catch (e) {}
+  try { if (recCtx) recCtx.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
   playing = false; updatePlayBtn();
 }
 
@@ -1186,14 +1667,14 @@ els.play.addEventListener('click', () => {
   AudioSys.ensure();
   if (!race) return;
   if (playing){ playing = false; updatePlayBtn(); return; }
-  if (simTime >= race.totalS){ simTime = 0; lastYearShown = null; overtakePtr = 0; chimeDone = false; }
+  if (simTime >= appTotal()){ simTime = 0; lastYearShown = null; overtakePtr = 0; chimeDone = false; }
   playing = true; updatePlayBtn();
 });
 els.reset.addEventListener('click', () => {
   if (recording) stopRecording(false);
   simTime = 0; playing = false; lastYearShown = null; overtakePtr = 0; chimeDone = false;
   updatePlayBtn();
-  if (race){ race.drawFrame(0); updateHud(); }
+  if (race){ race.drawFrame(ctx, 0); updateHud(); }
 });
 els.record.addEventListener('click', () => {
   if (recording){ stopRecording(false); return; }
@@ -1210,20 +1691,39 @@ els.prog.addEventListener('click', (e) => {
   if (!race || recording) return;
   const r = els.prog.getBoundingClientRect();
   const f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-  simTime = f * race.totalS;
+  simTime = f * appTotal();
   lastYearShown = null;
-  overtakePtr = race.overtakeTimes().filter(t => t <= simTime).length;
-  chimeDone = simTime >= race.raceS;
-  race.drawFrame(simTime);
+  overtakePtr = race.overtakeTimes().filter(t => t <= Math.max(0, simTime - introOff())).length;
+  chimeDone = (simTime - introOff()) >= race.raceS;
+  race.drawFrame(ctx, simTime);
   updateHud();
 });
 $('btn-apply').addEventListener('click', applyData);
 $('btn-default').addEventListener('click', () => {
-  els.editor.value = JSON.stringify(DEFAULT_DATA, null, 2);
+  const sh = shippedScenarios.find(s => s.id === currentScenarioId);
+  els.editor.value = JSON.stringify(sh || DEFAULT_DATA, null, 2);
   applyData();
 });
 els.guides.addEventListener('change', () => els.safezone.classList.toggle('on', els.guides.checked));
 els.mute.addEventListener('change', () => { AudioSys.setMuted(els.mute.checked); });
+els.chkIntro.addEventListener('change', () => {
+  INTRO_ON = els.chkIntro.checked;
+  if (race) loadRace(race.d, themeName);
+});
+els.skipIntro.addEventListener('click', () => {
+  if (!race || !INTRO_ON || recording) return;
+  if (simTime >= INTRO_S) return;
+  simTime = INTRO_S; lastYearShown = null; overtakePtr = 0;
+  race.drawFrame(ctx, simTime); updateHud();
+});
+els.bulkAll.addEventListener('click', () => document.querySelectorAll('[data-bulk]').forEach(c => { c.checked = true; }));
+els.bulkNone.addEventListener('click', () => document.querySelectorAll('[data-bulk]').forEach(c => { c.checked = false; }));
+els.bulkBtn.addEventListener('click', runBulk);
+els.bulkCancel.addEventListener('click', () => {
+  bulkCancelFlag = true;
+  els.bulkCancel.disabled = true;
+  if (recording) stopRecording(false);
+});
 
 /* install prompt */
 let deferredPrompt = null;
@@ -1260,18 +1760,30 @@ const FONT_LOADS = [
   '700 33px Poppins', '600 33px Poppins', '700 33px "Liberation Serif"',
 ];
 async function init(){
+  wMarkImg = new Image();
+  wMarkImg.src = './assets/whatifss-symbol-master.svg';
   buildThemePicker();
-  els.editor.value = JSON.stringify(DEFAULT_DATA, null, 2);
   let data = DEFAULT_DATA;
   try {
-    const res = await fetch('./race_data.json');
+    const res = await fetch('./scenarios.json');
     if (res.ok){
       const j = await res.json();
-      validateData(j);
-      data = j;
-      els.editor.value = JSON.stringify(j, null, 2);
+      if (Array.isArray(j.scenarios) && j.scenarios.length){
+        j.scenarios.forEach(validateData);
+        scenarios = j.scenarios;
+        shippedScenarios = JSON.parse(JSON.stringify(j.scenarios));
+        data = scenarios.find(s => s.id === 'ep1') || scenarios[0];
+      }
     }
   } catch (e) { /* fallback ke data bawaan */ }
+  if (!scenarios.length){
+    scenarios = [JSON.parse(JSON.stringify(DEFAULT_DATA))];
+    shippedScenarios = [JSON.parse(JSON.stringify(DEFAULT_DATA))];
+  }
+  currentScenarioId = data.id || 'ep1';
+  buildScenarioPicker();
+  buildBulkList();
+  els.editor.value = JSON.stringify(data, null, 2);
   try {
     await Promise.race([
       Promise.all(FONT_LOADS.map(f => document.fonts.load(f).catch(() => {}))),
@@ -1287,15 +1799,23 @@ async function init(){
 }
 
 /* debug/test handle */
+window.__Race = Race;
 window.__raceStudio = {
   get race(){ return race; },
   get simTime(){ return simTime; },
   get theme(){ return themeName; },
   get recording(){ return recording; },
   get fontsReady(){ return fontsReady; },
-  setTime(t){ simTime = Math.max(0, Math.min(race.totalS, t)); lastYearShown = null; overtakePtr = race.overtakeTimes().filter(x => x <= simTime).length; chimeDone = simTime >= race.raceS; race.drawFrame(simTime); updateHud(); },
+  get scenarios(){ return scenarios; },
+  get currentScenarioId(){ return currentScenarioId; },
+  get introOn(){ return INTRO_ON; },
+  setIntro(v){ INTRO_ON = !!v; els.chkIntro.checked = INTRO_ON; if (race) loadRace(race.d, themeName); },
+  get bulkRunning(){ return bulkRunning; },
+  selectScenario,
+  runBulk,
+  setTime(t){ simTime = Math.max(0, Math.min(appTotal(), t)); lastYearShown = null; overtakePtr = race.overtakeTimes().filter(x => x <= Math.max(0, simTime - introOff())).length; chimeDone = (simTime - introOff()) >= race.raceS; race.drawFrame(ctx, simTime); updateHud(); },
   setTheme,
-  play(){ AudioSys.ensure(); if (simTime >= race.totalS) simTime = 0; playing = true; updatePlayBtn(); },
+  play(){ AudioSys.ensure(); if (simTime >= appTotal()) simTime = 0; playing = true; updatePlayBtn(); },
   pause(){ playing = false; updatePlayBtn(); },
   setSpeed(s){ speed = s; },
   snapshot(){ return canvas.toDataURL('image/png'); },

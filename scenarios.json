@@ -1,0 +1,1416 @@
+{
+  "scenarios": [
+    {
+      "id": "ep1",
+      "title": [
+        "SIAPA YANG NAIKNYA",
+        "PALING GILA?"
+      ],
+      "subtitle": "Kelipatan harga sejak 2010  •  2010 = 1,0x",
+      "category": "HARGA & INVESTASI",
+      "introSubtitle": "Emas, gaji, solar, dolar, dan saham — siapa yang paling gila naiknya sejak 2010?",
+      "theme": "neo_brutalist",
+      "years": [
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "seconds_per_year": 1.6,
+      "ending_seconds": 3.5,
+      "items": [
+        {
+          "name": "Emas Antam 1 Gram",
+          "unit": "gram",
+          "base_price": 471000,
+          "values": [
+            1.0,
+            1.178,
+            1.283,
+            1.155,
+            1.166,
+            1.2,
+            1.291,
+            1.374,
+            1.435,
+            1.637,
+            2.049,
+            1.992,
+            2.178,
+            2.399,
+            3.217,
+            5.31,
+            5.433
+          ]
+        },
+        {
+          "name": "UMP DKI Jakarta",
+          "unit": "bulan",
+          "base_price": 1118000,
+          "values": [
+            1.0,
+            1.154,
+            1.368,
+            1.968,
+            2.183,
+            2.415,
+            2.773,
+            3.002,
+            3.263,
+            3.525,
+            3.817,
+            3.95,
+            4.091,
+            4.384,
+            4.533,
+            4.827,
+            5.125
+          ]
+        },
+        {
+          "name": "Solar 1 Liter",
+          "unit": "liter",
+          "base_price": 4500,
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.222,
+            1.667,
+            1.533,
+            1.144,
+            1.144,
+            1.144,
+            1.144,
+            1.144,
+            1.144,
+            1.511,
+            1.511,
+            1.511,
+            1.511,
+            1.511
+          ]
+        },
+        {
+          "name": "Dolar AS",
+          "unit": "USD",
+          "base_price": 8991,
+          "values": [
+            1.0,
+            1.009,
+            1.076,
+            1.356,
+            1.384,
+            1.534,
+            1.494,
+            1.507,
+            1.611,
+            1.546,
+            1.569,
+            1.587,
+            1.75,
+            1.715,
+            1.798,
+            1.867,
+            2.017
+          ]
+        },
+        {
+          "name": "IHSG",
+          "unit": "poin",
+          "base_price": 3703.51,
+          "values": [
+            1.0,
+            1.032,
+            1.166,
+            1.154,
+            1.411,
+            1.24,
+            1.43,
+            1.716,
+            1.673,
+            1.701,
+            1.614,
+            1.777,
+            1.85,
+            1.964,
+            1.912,
+            2.335,
+            1.365
+          ],
+          "fmt": "points"
+        }
+      ],
+      "milestones": {
+        "2013": "Rupiah Tembus Rp12.000",
+        "2020": "Pandemi Covid-19",
+        "2022": "BBM Naik 30%",
+        "2024": "Emas Meroket",
+        "2025": "Emas Tembus Rp2,5 Jt",
+        "2026": "IHSG Anjlok 41%"
+      },
+      "endingQuestion": "Menurut lo, 2030 nanti apa yang paling gila naiknya? Tulis di komentar.",
+      "sources": "Antam (logammulia.com via Mobee/HF dataset), Pemprov DKI, ESDM/Pertamina, Bank Indonesia, IDX",
+      "sources_short": "Antam • Pemprov DKI • ESDM • BI • IDX",
+      "estimates": true,
+      "notes": "Data valid dari sumber resmi. 2026 memakai nilai terakhir yang terverifikasi (Antam 29 Okt 2026, USD/IHSG 30 Okt 2026) — tahun 2026 belum selesai. Emas Antam tidak punya deret tahunan terverifikasi sebelum 2010, jadi episode ini mulai 2010."
+    },
+    {
+      "id": "sembako",
+      "title": [
+        "SEMBAKO NAIK",
+        "SEBERAPA GILA?"
+      ],
+      "subtitle": "Harga eceran rata-rata BPS  •  2005 = 1,0x",
+      "category": "SEMBAKO",
+      "introSubtitle": "Enam bahan pokok, tujuh tahun — siapa yang paling gila naiknya?",
+      "theme": "vintage_news",
+      "years": [
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011
+      ],
+      "seconds_per_year": 1.6,
+      "ending_seconds": 3.5,
+      "items": [
+        {
+          "name": "Beras 1 Kg",
+          "unit": "kg",
+          "base_price": 3563,
+          "values": [
+            1.0,
+            1.385,
+            1.702,
+            1.788,
+            1.878,
+            2.25,
+            2.502
+          ]
+        },
+        {
+          "name": "Gula Pasir 1 Kg",
+          "unit": "kg",
+          "base_price": 5612,
+          "values": [
+            1.0,
+            1.112,
+            1.17,
+            1.165,
+            1.528,
+            1.934,
+            1.948
+          ]
+        },
+        {
+          "name": "Minyak Goreng 1 Liter",
+          "unit": "liter",
+          "base_price": 7117,
+          "values": [
+            1.0,
+            1.03,
+            1.364,
+            1.752,
+            1.612,
+            1.607,
+            1.817
+          ]
+        },
+        {
+          "name": "Telur Ayam 1 Kg",
+          "unit": "kg",
+          "base_price": 8323,
+          "values": [
+            1.0,
+            1.036,
+            1.109,
+            1.497,
+            1.533,
+            1.591,
+            1.765
+          ]
+        },
+        {
+          "name": "Daging Ayam 1 Kg",
+          "unit": "kg",
+          "base_price": 17706,
+          "values": [
+            1.0,
+            1.168,
+            1.298,
+            1.63,
+            1.723,
+            1.571,
+            1.612
+          ]
+        },
+        {
+          "name": "Daging Sapi 1 Kg",
+          "unit": "kg",
+          "base_price": 42941,
+          "values": [
+            1.0,
+            1.119,
+            1.164,
+            1.291,
+            1.419,
+            1.465,
+            1.52
+          ]
+        }
+      ],
+      "milestones": {
+        "2008": "Krisis Global — Pangan Melonjak"
+      },
+      "endingQuestion": "Menurut lo, sembako apa yang paling kerasa naiknya? Tulis di komentar.",
+      "sources": "BPS (rata-rata eceran tahunan) via Kemendag/Resnia",
+      "sources_short": "BPS • Kemendag",
+      "estimates": false,
+      "notes": "Harga eceran rata-rata tahunan BPS. Deret tahunan eceran yang konsisten hanya tersedia sampai 2011; setelah itu sumber memakai definisi harga berbeda (grosir/panel), jadi skenario ini berhenti 2011."
+    },
+    {
+      "id": "investasi",
+      "title": [
+        "LIMA ASET,",
+        "MANA YANG CUAN?"
+      ],
+      "subtitle": "Kelipatan nilai sejak 2010  •  2010 = 1,0x  •  USD dikonversi ke Rupiah",
+      "category": "INVESTASI",
+      "introSubtitle": "Lima aset, lima belas tahun — mana yang paling cuan?",
+      "theme": "neo_brutalist",
+      "years": [
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "seconds_per_year": 1.6,
+      "ending_seconds": 3.5,
+      "items": [
+        {
+          "name": "Emas Antam 1 Gram",
+          "unit": "gram",
+          "base_price": 471000,
+          "values": [
+            1.0,
+            1.178,
+            1.283,
+            1.155,
+            1.166,
+            1.2,
+            1.291,
+            1.374,
+            1.435,
+            1.637,
+            2.049,
+            1.992,
+            2.178,
+            2.399,
+            3.217,
+            5.31
+          ]
+        },
+        {
+          "name": "Emas Dunia 1 Oz",
+          "unit": "oz",
+          "base_price": 11013975,
+          "values": [
+            1.0,
+            1.292,
+            1.466,
+            1.563,
+            1.43,
+            1.454,
+            1.524,
+            1.547,
+            1.668,
+            1.758,
+            2.267,
+            2.332,
+            2.572,
+            2.72,
+            3.504,
+            5.245
+          ]
+        },
+        {
+          "name": "IHSG",
+          "unit": "poin",
+          "base_price": 3703.51,
+          "values": [
+            1.0,
+            1.032,
+            1.166,
+            1.154,
+            1.411,
+            1.24,
+            1.43,
+            1.716,
+            1.673,
+            1.701,
+            1.614,
+            1.777,
+            1.85,
+            1.964,
+            1.912,
+            2.335
+          ],
+          "fmt": "points"
+        },
+        {
+          "name": "Minyak Brent 1 Barel",
+          "unit": "barel",
+          "base_price": 715773.51,
+          "values": [
+            1.0,
+            1.41,
+            1.508,
+            1.849,
+            1.72,
+            1.008,
+            0.819,
+            1.025,
+            1.443,
+            1.249,
+            0.827,
+            1.413,
+            2.218,
+            1.777,
+            1.818,
+            1.621
+          ]
+        },
+        {
+          "name": "Dolar AS",
+          "unit": "USD",
+          "base_price": 8991,
+          "values": [
+            1.0,
+            1.009,
+            1.076,
+            1.356,
+            1.384,
+            1.534,
+            1.494,
+            1.507,
+            1.611,
+            1.546,
+            1.569,
+            1.587,
+            1.75,
+            1.715,
+            1.798,
+            1.867
+          ]
+        }
+      ],
+      "milestones": {
+        "2013": "Emas Dunia Anjlok",
+        "2020": "Pandemi — Brent Anjlok",
+        "2022": "Brent Tembus $100",
+        "2024": "Emas Dunia $2.388/Oz"
+      },
+      "endingQuestion": "Kalau lo mulai 2010, lo pilih yang mana? Tulis di komentar.",
+      "sources": "Antam, LBMA/World Bank, IDX, EIA, Bank Indonesia",
+      "sources_short": "Antam • LBMA • IDX • EIA • BI",
+      "estimates": false,
+      "notes": "Emas dunia & Brent dalam Rupiah (rata-rata tahunan USD × kurs akhir tahun BI). Bitcoin sengaja tidak dimasukkan: skalanya 0,30 → 87.517 USD membuat perbandingan linear tidak terbaca."
+    },
+    {
+      "id": "bbm-beku",
+      "title": [
+        "BBM BEKU",
+        "TUJUH TAHUN?"
+      ],
+      "subtitle": "Harga resmi 31 Desember  •  2015 = 1,0x",
+      "category": "BBM",
+      "introSubtitle": "Tujuh tahun harga BBM nyaris nggak gerak — kok bisa?",
+      "theme": "pixel_arcade",
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021
+      ],
+      "seconds_per_year": 2.0,
+      "ending_seconds": 3.5,
+      "items": [
+        {
+          "name": "Premium 1 Liter",
+          "unit": "liter",
+          "base_price": 7300,
+          "values": [
+            1.0,
+            0.897,
+            0.884,
+            0.884,
+            0.884,
+            0.884,
+            0.884
+          ]
+        },
+        {
+          "name": "Pertalite 1 Liter",
+          "unit": "liter",
+          "base_price": 8300,
+          "values": [
+            1.0,
+            0.849,
+            0.904,
+            0.94,
+            0.922,
+            0.922,
+            0.922
+          ]
+        },
+        {
+          "name": "Solar 1 Liter",
+          "unit": "liter",
+          "base_price": 6900,
+          "values": [
+            1.0,
+            0.746,
+            0.746,
+            0.746,
+            0.746,
+            0.746,
+            0.746
+          ]
+        }
+      ],
+      "milestones": {
+        "2017": "BBM Satu Harga",
+        "2020": "Pandemi — Harga Beku"
+      },
+      "endingQuestion": "Lo sadar nggak harga BBM sempat beku 5 tahun? Tulis di komentar.",
+      "sources": "ESDM / Pertamina (harga resmi 31 Desember)",
+      "sources_short": "ESDM • Pertamina",
+      "estimates": false,
+      "notes": "Pertalite 2015–2021 memakai band harga terendah (Jawa). Premium dihapus 1 Jan 2023."
+    },
+    {
+      "id": "iphone",
+      "title": [
+        "IPHONE VS EMAS",
+        "VS GAJI"
+      ],
+      "subtitle": "Harga rilis iPhone dikonversi ke Rupiah  •  2016 = 1,0x",
+      "category": "GADGET & GAJI",
+      "introSubtitle": "Harga iPhone vs emas vs gaji — siapa yang paling ngebut?",
+      "theme": "swiss_light",
+      "years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "seconds_per_year": 2.0,
+      "ending_seconds": 3.5,
+      "items": [
+        {
+          "name": "iPhone (Harga Rilis)",
+          "unit": "unit",
+          "base_price": 8719964,
+          "values": [
+            1.0,
+            1.086,
+            1.244,
+            1.114,
+            1.292,
+            1.307,
+            1.441,
+            1.413,
+            1.481,
+            1.538
+          ]
+        },
+        {
+          "name": "Emas Antam 1 Gram",
+          "unit": "gram",
+          "base_price": 608000,
+          "values": [
+            1.0,
+            1.064,
+            1.112,
+            1.268,
+            1.587,
+            1.543,
+            1.688,
+            1.859,
+            2.492,
+            4.113
+          ]
+        },
+        {
+          "name": "UMP DKI Jakarta",
+          "unit": "bulan",
+          "base_price": 3100000,
+          "values": [
+            1.0,
+            1.083,
+            1.177,
+            1.271,
+            1.377,
+            1.425,
+            1.475,
+            1.581,
+            1.635,
+            1.741
+          ]
+        },
+        {
+          "name": "Solar 1 Liter",
+          "unit": "liter",
+          "base_price": 5150,
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.32,
+            1.32,
+            1.32,
+            1.32
+          ]
+        },
+        {
+          "name": "Dolar AS",
+          "unit": "USD",
+          "base_price": 13436,
+          "values": [
+            1.0,
+            1.008,
+            1.078,
+            1.035,
+            1.05,
+            1.062,
+            1.171,
+            1.147,
+            1.203,
+            1.249
+          ]
+        }
+      ],
+      "milestones": {
+        "2020": "Pandemi",
+        "2022": "BBM Naik 30%",
+        "2024": "Emas Meroket"
+      },
+      "endingQuestion": "iPhone naik segitu, gaji lo ikut naik nggak? Tulis di komentar.",
+      "sources": "Android Authority (harga rilis Apple), Antam, Pemprov DKI, ESDM, Bank Indonesia",
+      "sources_short": "Apple • Antam • Pemprov DKI • BI",
+      "estimates": false,
+      "notes": "iPhone memakai harga rilis resmi model standar, dikonversi ke Rupiah dengan kurs akhir tahun. Deret dimulai 2016 karena harga 2008–2015 memakai subsidi operator ($199) dan tidak sebanding."
+    },
+    {
+      "id": "energi",
+      "title": [
+        "MINYAK DUNIA,",
+        "BBM KITA"
+      ],
+      "subtitle": "Brent dalam Rupiah  •  2005 = 1,0x",
+      "category": "ENERGI & PASAR",
+      "introSubtitle": "Minyak dunia, solar, dolar, dan saham — 20 tahun energi & pasar.",
+      "theme": "vintage_news",
+      "years": [
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "seconds_per_year": 1.6,
+      "ending_seconds": 3.5,
+      "items": [
+        {
+          "name": "Minyak Brent 1 Barel",
+          "unit": "barel",
+          "base_price": 536423.1,
+          "values": [
+            1.0,
+            1.096,
+            1.272,
+            1.979,
+            1.082,
+            1.334,
+            1.881,
+            2.012,
+            2.467,
+            2.295,
+            1.345,
+            1.093,
+            1.367,
+            1.926,
+            1.666,
+            1.103,
+            1.885,
+            2.96,
+            2.371,
+            2.426,
+            2.163
+          ]
+        },
+        {
+          "name": "Solar 1 Liter",
+          "unit": "liter",
+          "base_price": 4300,
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.116,
+            1.047,
+            1.047,
+            1.047,
+            1.047,
+            1.279,
+            1.744,
+            1.605,
+            1.198,
+            1.198,
+            1.198,
+            1.198,
+            1.198,
+            1.198,
+            1.581,
+            1.581,
+            1.581,
+            1.581
+          ]
+        },
+        {
+          "name": "Dolar AS",
+          "unit": "USD",
+          "base_price": 9830,
+          "values": [
+            1.0,
+            0.918,
+            0.958,
+            1.114,
+            0.956,
+            0.915,
+            0.922,
+            0.984,
+            1.24,
+            1.266,
+            1.403,
+            1.367,
+            1.378,
+            1.473,
+            1.414,
+            1.435,
+            1.452,
+            1.6,
+            1.568,
+            1.644,
+            1.707
+          ]
+        },
+        {
+          "name": "IHSG",
+          "unit": "poin",
+          "base_price": 1162.63,
+          "values": [
+            1.0,
+            1.553,
+            2.362,
+            1.166,
+            2.18,
+            3.185,
+            3.287,
+            3.713,
+            3.676,
+            4.496,
+            3.951,
+            4.556,
+            5.467,
+            5.328,
+            5.418,
+            5.143,
+            5.661,
+            5.892,
+            6.255,
+            6.09,
+            7.437
+          ],
+          "fmt": "points"
+        }
+      ],
+      "milestones": {
+        "2008": "Minyak $96 — Krisis Global",
+        "2014": "Brent Anjlok",
+        "2020": "Pandemi — Brent $42",
+        "2022": "Brent Tembus $100"
+      },
+      "endingQuestion": "Harga minyak dunia naik, BBM di sini kok ditahan? Tulis di komentar.",
+      "sources": "EIA, ESDM/Pertamina, Bank Indonesia, IDX",
+      "sources_short": "EIA • ESDM • BI • IDX",
+      "estimates": false,
+      "notes": "Brent dalam Rupiah (rata-rata tahunan USD × kurs akhir tahun BI)."
+    },
+    {
+      "id": "bensin-solar",
+      "title": [
+        "DARI PREMIUM",
+        "KE PERTALITE"
+      ],
+      "subtitle": "Bensin rakyat: Premium → Pertalite  •  2005 = 1,0x",
+      "category": "BBM",
+      "introSubtitle": "Dari Premium Rp4.500 sampai Pertalite Rp10.000 — perjalanan bensin kita.",
+      "theme": "pixel_arcade",
+      "years": [
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "seconds_per_year": 1.6,
+      "ending_seconds": 3.5,
+      "items": [
+        {
+          "name": "Bensin Rakyat 1 Liter",
+          "unit": "liter",
+          "base_price": 4500,
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.111,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.444,
+            1.889,
+            1.844,
+            1.567,
+            1.667,
+            1.733,
+            1.7,
+            1.7,
+            1.7,
+            2.222,
+            2.222,
+            2.222,
+            2.222,
+            2.222
+          ]
+        },
+        {
+          "name": "Solar 1 Liter",
+          "unit": "liter",
+          "base_price": 4300,
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.116,
+            1.047,
+            1.047,
+            1.047,
+            1.047,
+            1.279,
+            1.744,
+            1.605,
+            1.198,
+            1.198,
+            1.198,
+            1.198,
+            1.198,
+            1.198,
+            1.581,
+            1.581,
+            1.581,
+            1.581,
+            1.581
+          ]
+        },
+        {
+          "name": "Dolar AS",
+          "unit": "USD",
+          "base_price": 9830,
+          "values": [
+            1.0,
+            0.918,
+            0.958,
+            1.114,
+            0.956,
+            0.915,
+            0.922,
+            0.984,
+            1.24,
+            1.266,
+            1.403,
+            1.367,
+            1.378,
+            1.473,
+            1.414,
+            1.435,
+            1.452,
+            1.6,
+            1.568,
+            1.644,
+            1.707,
+            1.845
+          ]
+        }
+      ],
+      "milestones": {
+        "2008": "BBM Naik Lalu Turun",
+        "2013": "Premium Naik 44%",
+        "2014": "Premium Rp8.500",
+        "2015": "Pertalite Lahir",
+        "2022": "Pertalite Jadi Rp10.000"
+      },
+      "endingQuestion": "Bensin Rp10.000 udah 4 tahun — menurut lo naik lagi kapan? Tulis di komentar.",
+      "sources": "ESDM / Pertamina, Bank Indonesia",
+      "sources_short": "ESDM • Pertamina • BI",
+      "estimates": true,
+      "notes": "Bensin rakyat = Premium (2005–2014) lalu Pertalite (2015–2026), karena Pertalite menggantikan Premium sebagai bensin yang dipakai rakyat. 2026 memakai nilai terakhir terverifikasi (USD 30 Okt 2026)."
+    },
+    {
+      "id": "minyak-vs-bbm",
+      "title": [
+        "MINYAK DUNIA VS",
+        "BBM SUBSIDI"
+      ],
+      "subtitle": "Brent dalam Rupiah  •  2015 = 1,0x",
+      "category": "ENERGI",
+      "introSubtitle": "Minyak dunia naik-turun, BBM subsidi ditahan — siapa yang menang?",
+      "theme": "neo_brutalist",
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "seconds_per_year": 2.0,
+      "ending_seconds": 3.5,
+      "items": [
+        {
+          "name": "Minyak Brent 1 Barel",
+          "unit": "barel",
+          "base_price": 721754.4,
+          "values": [
+            1.0,
+            0.812,
+            1.016,
+            1.431,
+            1.238,
+            0.82,
+            1.401,
+            2.2,
+            1.762,
+            1.803,
+            1.608
+          ]
+        },
+        {
+          "name": "Solar 1 Liter",
+          "unit": "liter",
+          "base_price": 6900,
+          "values": [
+            1.0,
+            0.746,
+            0.746,
+            0.746,
+            0.746,
+            0.746,
+            0.746,
+            0.986,
+            0.986,
+            0.986,
+            0.986
+          ]
+        },
+        {
+          "name": "Pertalite 1 Liter",
+          "unit": "liter",
+          "base_price": 8300,
+          "values": [
+            1.0,
+            0.849,
+            0.904,
+            0.94,
+            0.922,
+            0.922,
+            0.922,
+            1.205,
+            1.205,
+            1.205,
+            1.205
+          ]
+        }
+      ],
+      "milestones": {
+        "2020": "Brent Anjlok ke $42",
+        "2022": "Pertalite Jadi Rp10.000"
+      },
+      "endingQuestion": "Minyak dunia turun, BBM kita kok nggak ikut turun? Tulis di komentar.",
+      "sources": "EIA, ESDM/Pertamina, Bank Indonesia",
+      "sources_short": "EIA • ESDM • BI",
+      "estimates": false,
+      "notes": "Brent dalam Rupiah (rata-rata tahunan USD × kurs akhir tahun BI)."
+    },
+    {
+      "id": "krisis-2008",
+      "title": [
+        "KRISIS 2008:",
+        "SIAPA BERTAHAN?"
+      ],
+      "subtitle": "Kelipatan sejak 2005  •  2005 = 1,0x",
+      "category": "KRISIS",
+      "introSubtitle": "Krisis 2008: saham anjlok, gaji tetap jalan — siapa yang bertahan?",
+      "theme": "vintage_news",
+      "years": [
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011
+      ],
+      "seconds_per_year": 2.0,
+      "ending_seconds": 3.5,
+      "items": [
+        {
+          "name": "IHSG",
+          "unit": "poin",
+          "base_price": 1162.63,
+          "values": [
+            1.0,
+            1.553,
+            2.362,
+            1.166,
+            2.18,
+            3.185,
+            3.287
+          ],
+          "fmt": "points"
+        },
+        {
+          "name": "UMP DKI Jakarta",
+          "unit": "bulan",
+          "base_price": 711843,
+          "values": [
+            1.0,
+            1.151,
+            1.265,
+            1.366,
+            1.503,
+            1.571,
+            1.812
+          ]
+        },
+        {
+          "name": "Minyak Brent 1 Barel",
+          "unit": "barel",
+          "base_price": 536423.1,
+          "values": [
+            1.0,
+            1.096,
+            1.272,
+            1.979,
+            1.082,
+            1.334,
+            1.881
+          ]
+        },
+        {
+          "name": "Solar 1 Liter",
+          "unit": "liter",
+          "base_price": 4300,
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.116,
+            1.047,
+            1.047,
+            1.047
+          ]
+        },
+        {
+          "name": "Dolar AS",
+          "unit": "USD",
+          "base_price": 9830,
+          "values": [
+            1.0,
+            0.918,
+            0.958,
+            1.114,
+            0.956,
+            0.915,
+            0.922
+          ]
+        }
+      ],
+      "milestones": {
+        "2008": "Krisis Finansial Global",
+        "2009": "IHSG Bangkit",
+        "2011": "Brent $111"
+      },
+      "endingQuestion": "Waktu krisis 2008, aset lo yang mana yang selamat? Tulis di komentar.",
+      "sources": "IDX, Pemprov DKI, EIA, ESDM, Bank Indonesia",
+      "sources_short": "IDX • Pemprov DKI • EIA • BI",
+      "estimates": false,
+      "notes": "Brent dalam Rupiah (rata-rata tahunan USD × kurs akhir tahun BI)."
+    },
+    {
+      "id": "pandemi",
+      "title": [
+        "PANDEMI:",
+        "SIAPA MENANG?"
+      ],
+      "subtitle": "Kelipatan sejak 2018  •  2018 = 1,0x",
+      "category": "PANDEMI",
+      "introSubtitle": "Enam tahun pandemi: emas meroket, minyak anjlok — siapa yang menang?",
+      "theme": "swiss_light",
+      "years": [
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023
+      ],
+      "seconds_per_year": 2.2,
+      "ending_seconds": 3.5,
+      "items": [
+        {
+          "name": "Emas Antam 1 Gram",
+          "unit": "gram",
+          "base_price": 676000,
+          "values": [
+            1.0,
+            1.141,
+            1.428,
+            1.388,
+            1.518,
+            1.672
+          ]
+        },
+        {
+          "name": "IHSG",
+          "unit": "poin",
+          "base_price": 6194.5,
+          "values": [
+            1.0,
+            1.017,
+            0.965,
+            1.062,
+            1.106,
+            1.174
+          ],
+          "fmt": "points"
+        },
+        {
+          "name": "Dolar AS",
+          "unit": "USD",
+          "base_price": 14481,
+          "values": [
+            1.0,
+            0.96,
+            0.974,
+            0.985,
+            1.086,
+            1.065
+          ]
+        },
+        {
+          "name": "Minyak Brent 1 Barel",
+          "unit": "barel",
+          "base_price": 1033074.54,
+          "values": [
+            1.0,
+            0.865,
+            0.573,
+            0.979,
+            1.537,
+            1.231
+          ]
+        },
+        {
+          "name": "Solar 1 Liter",
+          "unit": "liter",
+          "base_price": 5150,
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.32,
+            1.32
+          ]
+        }
+      ],
+      "milestones": {
+        "2020": "Pandemi Covid-19",
+        "2022": "BBM Naik 30%"
+      },
+      "endingQuestion": "Waktu pandemi, aset apa yang nyelametin lo? Tulis di komentar.",
+      "sources": "Antam, IDX, Bank Indonesia, EIA, ESDM",
+      "sources_short": "Antam • IDX • BI • EIA",
+      "estimates": false,
+      "notes": "Brent dalam Rupiah (rata-rata tahunan USD × kurs akhir tahun BI)."
+    },
+    {
+      "id": "gaji-vs-sembako",
+      "title": [
+        "GAJI VS",
+        "SEMBAKO"
+      ],
+      "subtitle": "Harga eceran BPS vs UMP  •  2005 = 1,0x",
+      "category": "GAJI & SEMBAKO",
+      "introSubtitle": "Gaji vs harga sembako 2005–2011 — siapa yang lebih ngebut?",
+      "theme": "neo_brutalist",
+      "years": [
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011
+      ],
+      "seconds_per_year": 2.0,
+      "ending_seconds": 3.5,
+      "items": [
+        {
+          "name": "UMP DKI Jakarta",
+          "unit": "bulan",
+          "base_price": 711843,
+          "values": [
+            1.0,
+            1.151,
+            1.265,
+            1.366,
+            1.503,
+            1.571,
+            1.812
+          ]
+        },
+        {
+          "name": "Beras 1 Kg",
+          "unit": "kg",
+          "base_price": 3563,
+          "values": [
+            1.0,
+            1.385,
+            1.702,
+            1.788,
+            1.878,
+            2.25,
+            2.502
+          ]
+        },
+        {
+          "name": "Gula Pasir 1 Kg",
+          "unit": "kg",
+          "base_price": 5612,
+          "values": [
+            1.0,
+            1.112,
+            1.17,
+            1.165,
+            1.528,
+            1.934,
+            1.948
+          ]
+        },
+        {
+          "name": "Minyak Goreng 1 Liter",
+          "unit": "liter",
+          "base_price": 7117,
+          "values": [
+            1.0,
+            1.03,
+            1.364,
+            1.752,
+            1.612,
+            1.607,
+            1.817
+          ]
+        },
+        {
+          "name": "Telur Ayam 1 Kg",
+          "unit": "kg",
+          "base_price": 8323,
+          "values": [
+            1.0,
+            1.036,
+            1.109,
+            1.497,
+            1.533,
+            1.591,
+            1.765
+          ]
+        }
+      ],
+      "milestones": {
+        "2008": "Krisis Global",
+        "2011": "Beras Tembus Rp8.900"
+      },
+      "endingQuestion": "Gaji naik 1,8x, beras naik 2,5x — gaji lo kerasa naik nggak? Tulis di komentar.",
+      "sources": "Pemprov DKI, BPS (eceran) via Kemendag",
+      "sources_short": "Pemprov DKI • BPS",
+      "estimates": false,
+      "notes": "Sembako = harga eceran rata-rata tahunan BPS."
+    },
+    {
+      "id": "taper-tantrum",
+      "title": [
+        "TAPER TANTRUM",
+        "2011–2014"
+      ],
+      "subtitle": "Kelipatan sejak 2011  •  2011 = 1,0x",
+      "category": "KRISIS",
+      "introSubtitle": "Tiga tahun rupiah digebuk dolar — siapa yang paling babak belur?",
+      "theme": "pixel_arcade",
+      "years": [
+        2011,
+        2012,
+        2013,
+        2014
+      ],
+      "seconds_per_year": 2.5,
+      "ending_seconds": 3.5,
+      "items": [
+        {
+          "name": "Dolar AS",
+          "unit": "USD",
+          "base_price": 9068,
+          "values": [
+            1.0,
+            1.066,
+            1.344,
+            1.372
+          ]
+        },
+        {
+          "name": "IHSG",
+          "unit": "poin",
+          "base_price": 3821.99,
+          "values": [
+            1.0,
+            1.129,
+            1.118,
+            1.368
+          ],
+          "fmt": "points"
+        },
+        {
+          "name": "Emas Antam 1 Gram",
+          "unit": "gram",
+          "base_price": 555000,
+          "values": [
+            1.0,
+            1.089,
+            0.98,
+            0.989
+          ]
+        },
+        {
+          "name": "Minyak Brent 1 Barel",
+          "unit": "barel",
+          "base_price": 1008905.68,
+          "values": [
+            1.0,
+            1.07,
+            1.312,
+            1.22
+          ]
+        }
+      ],
+      "milestones": {
+        "2013": "Taper Tantrum — Rupiah Tembus Rp12.000"
+      },
+      "endingQuestion": "Rupiah anjlok 2013 — lo inget nggak rasanya? Tulis di komentar.",
+      "sources": "Bank Indonesia, IDX, Antam, EIA",
+      "sources_short": "BI • IDX • Antam • EIA",
+      "estimates": false,
+      "notes": "Brent dalam Rupiah (rata-rata tahunan USD × kurs akhir tahun BI)."
+    }
+  ]
+}
