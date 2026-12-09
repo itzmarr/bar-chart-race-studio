@@ -802,12 +802,17 @@ class Race {
     this.endS = parseFloat(data.ending_seconds || 3.5);
     this.raceS = (this.years.length - 1) * this.spy;
     this.totalS = this.raceS + this.endS;
-    this.vals = this.items.map(it => it.values.map(Number));
-    this.maxFinal = Math.max(...this.vals.map(v => v[v.length - 1]));
+    // nilai null = item belum ada / sudah tidak ada di tahun itu (muncul & hilang bertahap)
+    this.vals = this.items.map(it => it.values.map(v => v === null ? null : Number(v)));
+    this.maxFinal = Math.max(...this.vals.map(v => { const lv = v[v.length - 1]; return lv === null ? -Infinity : lv; }));
     this.milestones = {};
     for (const k of Object.keys(data.milestones || {})) this.milestones[parseInt(k, 10)] = data.milestones[k];
+    // pemenang = nilai akhir tertinggi di antara item yang masih ada di tahun terakhir
     this.winnerIdx = 0;
-    this.vals.forEach((v, i) => { if (v[v.length-1] > this.vals[this.winnerIdx][this.vals[this.winnerIdx].length-1]) this.winnerIdx = i; });
+    this.vals.forEach((v, i) => {
+      const lv = v[v.length - 1], wv = this.vals[this.winnerIdx][this.vals[this.winnerIdx].length - 1];
+      if (lv !== null && (wv === null || lv > wv)) this.winnerIdx = i;
+    });
     this.bg = this.buildBg();
     this.gradients = {};
     if (this.theme.bar === 'pill') this.buildGradients();
@@ -818,6 +823,7 @@ class Race {
     let maxVal = 0;
     for (const it of this.items){
       for (const v of [it.values[0], it.values[it.values.length-1]]){
+        if (v === null) continue;
         const lab = labelFor(it, v, v * it.base_price);
         maxVal = Math.max(maxVal, textW(measureCtx, lab, vf));
       }
@@ -875,9 +881,18 @@ class Race {
     const yf = t >= this.raceS ? (this.years.length - 1) : t / this.spy;
     const i0 = Math.floor(yf), i1 = Math.min(i0 + 1, this.years.length - 1);
     const frac = smoothstep(yf - i0);
-    const vals = this.vals.map(v => v[i0] * (1 - frac) + v[i1] * frac);
+    // null = tidak ada: tumbuh saat peluncuran, mengecil saat dihentikan
+    const vals = this.vals.map(v => {
+      const a = v[i0], b = v[i1];
+      if (a === null && b === null) return null;
+      if (a === null) return b * frac;
+      if (b === null) return a * (1 - frac);
+      return a * (1 - frac) + b * frac;
+    });
+    const present = vals.map(v => v !== null && v >= 0.02);
     const sfrac = smoothstep(smoothstep(smoothstep(yf - i0)));
-    const rankIdx = (arr) => arr.map((v, i) => i).sort((a, b) => arr[b] - arr[a]);
+    const at = (arr, i) => arr[i] === null ? -Infinity : arr[i];
+    const rankIdx = (arr) => arr.map((v, i) => i).sort((a, b) => (at(arr, b) - at(arr, a)) || (a - b));
     const rank0 = rankIdx(this.vals.map(v => v[i0]));
     const rank1 = rankIdx(this.vals.map(v => v[i1]));
     const pos0 = new Array(this.n), pos1 = new Array(this.n);
@@ -887,7 +902,7 @@ class Race {
     const order = slots.map((s, i) => i).sort((a, b) => slots[a] - slots[b]);
     let dispYear = Math.round(this.years[0] + yf);
     dispYear = Math.max(this.years[0], Math.min(this.years[this.years.length-1], dispYear));
-    return { vals, slots, order, year: dispYear, progress: Math.min(1, yf / (this.years.length - 1)), yf };
+    return { vals, slots, order, year: dispYear, progress: Math.min(1, yf / (this.years.length - 1)), yf, present };
   }
 
   overtakeTimes(){
@@ -1082,26 +1097,30 @@ class Race {
     if (pw > 2){ c.fillStyle = th.progressFill; c.fillRect(ML, 692, pw, 12); }
 
     // bars pass 1 (worst rank first)
-    const maxv = Math.max(...vals) > 0 ? Math.max(...vals) : 1;
+    const present = st.present;
+    const presentVals = vals.filter((v, i) => present[i]);
+    const maxv = presentVals.length ? Math.max(...presentVals) : 1;
+    // 7+ item: rapatkan baris supaya bar terbawah tidak ketutup banner milestone (y 1320)
+    const rowH = this.n > 6 ? 84 : ROW_H;
     const nf = F(th.labelFont, 26), vf = F(th.numFont, 30), rf = F(th.numFont, 24);
-    const vrank = new Array(this.n);
-    vals.map((v,i)=>i).sort((a,b)=> vals[b]-vals[a]).forEach((idx,r)=> vrank[idx]=r);
+    const vrank = new Array(this.n).fill(this.n);
+    vals.map((v,i)=>i).filter(i => present[i]).sort((a,b)=> vals[b]-vals[a]).forEach((idx,r)=> vrank[idx]=r);
     if (th.bar === 'vintage'){
       c.strokeStyle = '#C9BFA5'; c.lineWidth = 1;
       for (let k = 0; k < this.n - 1; k++){
-        const dy = ROW_Y0 + (k+1)*ROW_H - 8;
+        const dy = ROW_Y0 + (k+1)*rowH - 8;
         c.beginPath(); c.moveTo(ML, dy); c.lineTo(CW, dy); c.stroke();
       }
     }
     const barW = {};
-    const worstFirst = vals.map((v,i)=>i).sort((a,b)=> vrank[b]-vrank[a]);
+    const worstFirst = vals.map((v,i)=>i).filter(i => present[i]).sort((a,b)=> vrank[b]-vrank[a]);
     for (const idxItem of worstFirst){
       const it = this.items[idxItem];
-      const slotY = ROW_Y0 + slots[idxItem] * ROW_H;
+      const slotY = ROW_Y0 + slots[idxItem] * rowH;
       const col = th.palette[idxItem % th.palette.length];
       const bw = this.barMaxW * (vals[idxItem] / maxv);
       barW[idxItem] = bw;
-      this.drawBar(c, this.barX, slotY + (ROW_H - BAR_H)/2, bw, col, idxItem);
+      this.drawBar(c, this.barX, slotY + (rowH - BAR_H)/2, bw, col, idxItem);
     }
     // pass 2: text on top, hide trailing label mid-swap
     const keepText = {};
@@ -1112,12 +1131,12 @@ class Race {
       }
       keepText[i] = keep;
     }
-    const bestFirst = vals.map((v,i)=>i).sort((a,b)=> vrank[a]-vrank[b]);
+    const bestFirst = vals.map((v,i)=>i).filter(i => present[i]).sort((a,b)=> vrank[a]-vrank[b]);
     for (const idxItem of bestFirst){
       if (!keepText[idxItem]) continue;
       const it = this.items[idxItem];
-      const slotY = ROW_Y0 + slots[idxItem] * ROW_H;
-      const cy = slotY + ROW_H/2;
+      const slotY = ROW_Y0 + slots[idxItem] * rowH;
+      const cy = slotY + rowH/2;
       const col = th.palette[idxItem % th.palette.length];
       const bw = barW[idxItem];
       const rank = vrank[idxItem];
@@ -1127,7 +1146,7 @@ class Race {
       const lum = (0.299*r + 0.587*g + 0.114*b) / 255;
       c.font = rf; c.fillStyle = lum > 0.55 ? '#111111' : '#FFFFFF';
       c.fillText(String(rank+1), this.barX + 12, cy + 8);
-      if (rank === 0) this.drawCrown(c, this.barX + 26, slotY + (ROW_H - BAR_H)/2 - 16, 30, 17);
+      if (rank === 0) this.drawCrown(c, this.barX + 26, slotY + (rowH - BAR_H)/2 - 16, 30, 17);
       const price = vals[idxItem] * it.base_price;
       const label = labelFor(it, vals[idxItem], price);
       c.font = vf; c.fillStyle = th.valueColor;
@@ -1213,13 +1232,20 @@ class Race {
       const msTxt = fmtMult(wv);
       c.font = mf; c.fillStyle = '#A3B86C';
       c.fillText(msTxt, ccx - c.measureText(msTxt).width/2, cy0 + 300 + 132);
-      const sub = fmtShortIt(w, w.base_price) + ' jadi ' + fmtShortIt(w, wprice) + ' dalam ' + (this.years.length - 1) + ' tahun';
+      const wVals = this.vals[this.winnerIdx];
+      let wFirst = 0; while (wFirst < wVals.length && wVals[wFirst] === null) wFirst++;
+      const wSpan = (this.years.length - 1) - wFirst;
+      const sub = fmtShortIt(w, w.base_price) + ' jadi ' + fmtShortIt(w, wprice) + ' dalam ' + wSpan + ' tahun';
       const sbf = F(th.bodyFont, 36);
       c.font = sbf; c.fillStyle = '#A8A8A8';
       c.fillText(sub, ccx - c.measureText(sub).width/2, cy0 + 300 + 132 + 56);
       const qf = F(th.bodyFont, 34);
       const qlines = wrapText(c, this.d.endingQuestion || '', qf, cx1-cx0-120);
       let qy = cy1 - 148 - (qlines.length-1)*44 + 34;
+      // Jangan pernah menabrak baris harga di atasnya (baseline cy0+488):
+      // pertanyaan 3 baris sebelumnya mulai di 1098, menimpa baris harga 1108.
+      const minQy = cy0 + 300 + 132 + 56 + 44;
+      if (qy < minQy) qy = minQy;
       c.font = qf; c.fillStyle = '#F2F0E9';
       for (const ln of qlines){
         c.fillText(ln, ccx - c.measureText(ln).width/2, qy);
@@ -1389,8 +1415,10 @@ function validateData(d){
     if (!it || typeof it.name !== 'string' || !it.name.trim()) bad('items[' + i + '].name', 'nama item wajib string tidak kosong.');
     if (typeof it.base_price !== 'number' || it.base_price <= 0) bad('items[' + i + '].base_price', 'harus angka > 0 (harga 2005 dalam Rupiah).');
     if (!Array.isArray(it.values) || it.values.length !== d.years.length) bad('items[' + i + '].values', 'panjang values (' + (Array.isArray(it.values) ? it.values.length : '?') + ') harus sama dengan jumlah years (' + d.years.length + ').');
-    if (!it.values.every(v => typeof v === 'number' && isFinite(v) && v >= 0)) bad('items[' + i + '].values', 'semua nilai harus angka >= 0.');
+    if (!it.values.every(v => v === null || (typeof v === 'number' && isFinite(v) && v >= 0))) bad('items[' + i + '].values', 'semua nilai harus angka >= 0 atau null (null = item belum ada / sudah tidak ada di tahun itu).');
+    if (!it.values.some(v => v !== null)) bad('items[' + i + '].values', 'minimal 1 nilai harus bukan null.');
   });
+  if (!d.items.some(it => it.values[it.values.length - 1] !== null)) bad('items', 'minimal 1 item harus punya nilai di tahun terakhir.');
   if (d.seconds_per_year !== undefined && (typeof d.seconds_per_year !== 'number' || d.seconds_per_year <= 0)) bad('seconds_per_year', 'harus angka > 0.');
   if (d.ending_seconds !== undefined && (typeof d.ending_seconds !== 'number' || d.ending_seconds < 0)) bad('ending_seconds', 'harus angka >= 0.');
   if (d.theme !== undefined && !THEMES[d.theme]) bad('theme', 'tidak dikenal. Pilihan: ' + Object.keys(THEMES).join(', ') + '.');

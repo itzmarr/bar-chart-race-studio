@@ -1,6 +1,6 @@
 /* Bar Chart Race Studio — service worker: cache app shell & aset untuk akses offline.
    Bump CACHE saat file berubah. */
-const CACHE = 'race-studio-v2';
+const CACHE = 'race-studio-v3';
 const CORE = [
   './',
   './index.html',
