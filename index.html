@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Bar Chart Race Studio</title>
+<meta name="description" content="Studio bar chart race vertikal 9:16 — atur data, pilih tema, rekam video siap Reels & TikTok. 100% lokal, tanpa akun.">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Race Studio">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="128x128" href="./icons/favicon-128.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<style>
+  @font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:swap;src:url('./fonts/poppins-400.woff2') format('woff2');}
+  @font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url('./fonts/poppins-600.woff2') format('woff2');}
+  @font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url('./fonts/poppins-700.woff2') format('woff2');}
+  @font-face{font-family:'Poppins';font-style:normal;font-weight:800;font-display:swap;src:url('./fonts/poppins-800.woff2') format('woff2');}
+  @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url('./fonts/ibm-plex-mono-400.woff2') format('woff2');}
+  @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url('./fonts/ibm-plex-mono-500.woff2') format('woff2');}
+  @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url('./fonts/ibm-plex-mono-600.woff2') format('woff2');}
+  @font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:swap;src:url('./fonts/anton-400.woff2') format('woff2');}
+  @font-face{font-family:'Liberation Serif';font-style:normal;font-weight:400;font-display:swap;src:url('./fonts/liberation-serif-400.woff2') format('woff2');}
+  @font-face{font-family:'Liberation Serif';font-style:normal;font-weight:700;font-display:swap;src:url('./fonts/liberation-serif-700.woff2') format('woff2');}
+
+  :root{
+    --obsidian:#0A0A0A; --bone:#F2F0E9; --lime:#A3B86C; --lime-dim:#7d9a4e;
+    --concrete:#777777; --panel:#141414; --panel2:#1B1B1B; --line:#262626;
+    --danger:#E5484D; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    background:var(--obsidian); color:var(--bone);
+    font-family:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;
+    min-height:100vh; line-height:1.5;
+  }
+  a{color:var(--lime);}
+  button{font-family:inherit;cursor:pointer;}
+  ::selection{background:var(--lime);color:#0A0A0A;}
+
+  /* ---------- header ---------- */
+  header.top{
+    display:flex;align-items:center;gap:14px;
+    padding:16px 20px;border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:20;background:rgba(10,10,10,.92);
+    backdrop-filter:blur(8px);
+  }
+  .mark{width:46px;height:36px;flex:0 0 auto;}
+  .mark svg{width:100%;height:100%;display:block;}
+  .brand h1{
+    font-size:17px;font-weight:800;letter-spacing:.34em;line-height:1.1;
+    text-transform:uppercase;white-space:nowrap;
+  }
+  .brand p{font-size:11px;color:var(--concrete);letter-spacing:.18em;text-transform:uppercase;margin-top:3px;}
+  .brand p b{color:var(--lime);font-weight:600;}
+  .top-spacer{flex:1;}
+  .pill{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;
+    border:1px solid var(--line);color:var(--concrete);
+    padding:5px 10px;border-radius:999px;white-space:nowrap;
+  }
+  .pill b{color:var(--lime);font-weight:600;}
+  .btn-install{
+    display:none;background:var(--lime);color:#0A0A0A;border:0;border-radius:999px;
+    font-weight:700;font-size:13px;padding:9px 16px;letter-spacing:.02em;white-space:nowrap;
+  }
+  .btn-install.show{display:inline-block;}
+  .btn-install:active{transform:translateY(1px);}
+
+  /* ---------- layout ---------- */
+  main{
+    max-width:1240px;margin:0 auto;padding:22px 20px 48px;
+    display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:28px;
+    align-items:start;
+  }
+  section h2{
+    font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--concrete);margin:0 0 10px;display:flex;align-items:center;gap:8px;
+  }
+  section h2::after{content:"";flex:1;height:1px;background:var(--line);}
+
+  /* ---------- preview ---------- */
+  .stage{position:relative;width:100%;max-width:520px;margin:0 auto;}
+  .stage canvas{
+    display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:10px;
+    background:#000;box-shadow:0 0 0 1px var(--line),0 18px 50px rgba(0,0,0,.6);
+  }
+  .sz{position:absolute;inset:0;pointer-events:none;display:none;font-family:'IBM Plex Mono',monospace;}
+  .sz.on{display:block;}
+  .sz .line{position:absolute;background:transparent;border:0 dashed var(--lime);opacity:.85;}
+  .sz .top{top:8.85%;left:0;right:0;border-top-width:2px;}
+  .sz .bottom{top:84.38%;left:0;right:0;border-top-width:2px;}
+  .sz .right{top:0;bottom:0;left:89.81%;border-left-width:2px;}
+  .sz span{
+    position:absolute;font-size:10px;letter-spacing:.1em;color:#0A0A0A;
+    background:var(--lime);padding:2px 7px;border-radius:4px;white-space:nowrap;
+  }
+  .sz .t-top{top:calc(8.85% + 6px);left:8px;}
+  .sz .t-bottom{top:calc(84.38% - 24px);left:8px;}
+  .sz .t-right{top:10px;left:calc(89.81% - 118px);}
+  .rec{
+    position:absolute;top:12px;left:12px;display:none;align-items:center;gap:8px;
+    background:rgba(10,10,10,.82);border:1px solid var(--line);border-radius:999px;
+    padding:6px 12px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;
+  }
+  .rec.on{display:flex;}
+  .rec .dot{width:10px;height:10px;border-radius:50%;background:var(--danger);animation:blink 1s steps(2) infinite;}
+  @keyframes blink{50%{opacity:.25;}}
+  .stage-meta{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    margin-top:12px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--concrete);
+  }
+  .stage-meta b{color:var(--bone);font-weight:600;}
+  .stage-meta .year{font-size:15px;color:var(--lime);font-weight:600;}
+
+  /* ---------- controls ---------- */
+  .panel{display:flex;flex-direction:column;gap:26px;min-width:0;}
+  .themes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .theme-card{
+    text-align:left;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:12px;color:var(--bone);
+    transition:border-color .15s, transform .1s;
+  }
+  .theme-card:hover{border-color:#3a3a3a;}
+  .theme-card:active{transform:translateY(1px);}
+  .theme-card.active{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime) inset;}
+  .theme-card .sw{display:flex;height:26px;border-radius:7px;overflow:hidden;margin-bottom:9px;border:1px solid rgba(255,255,255,.08);}
+  .theme-card .sw i{flex:1;display:block;}
+  .theme-card .nm{display:block;font-size:13px;font-weight:700;letter-spacing:.04em;}
+  .theme-card .ds{display:block;font-size:11px;color:var(--concrete);margin-top:2px;line-height:1.4;}
+  .theme-card.active .ds{color:#b9b9b9;}
+
+  .json-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;}
+  .json-box textarea{
+    width:100%;height:190px;resize:vertical;background:#0D0D0D;color:#D8D8D8;
+    border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+    font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.55;
+    outline:none;white-space:pre;overflow:auto;
+  }
+  .json-box textarea:focus{border-color:var(--lime);}
+  .json-err{
+    display:none;margin-top:9px;font-size:12px;line-height:1.5;color:#FF9B9B;
+    background:rgba(229,72,77,.1);border:1px solid rgba(229,72,77,.35);
+    padding:8px 10px;border-radius:8px;
+  }
+  .json-err.show{display:block;}
+  .json-ok{
+    display:none;margin-top:9px;font-size:12px;color:var(--lime);
+    background:rgba(163,184,108,.1);border:1px solid rgba(163,184,108,.35);
+    padding:8px 10px;border-radius:8px;
+  }
+  .json-ok.show{display:block;}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
+  .btn{
+    border:1px solid var(--line);background:var(--panel2);color:var(--bone);
+    border-radius:10px;padding:10px 16px;font-size:13px;font-weight:600;
+  }
+  .btn:hover{border-color:#3a3a3a;}
+  .btn.primary{background:var(--lime);border-color:var(--lime);color:#0A0A0A;}
+  .btn.primary:hover{background:#b3c97c;}
+  .btn.danger{border-color:rgba(229,72,77,.5);color:#FF9B9B;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .btn.big{flex:1;padding:13px 16px;font-size:14px;}
+
+  .transport{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;}
+  .transport .t-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .transport .t-row + .t-row{margin-top:12px;}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+  .seg button{
+    background:transparent;border:0;color:var(--concrete);font-weight:600;
+    font-size:13px;padding:9px 14px;font-family:'IBM Plex Mono',monospace;
+  }
+  .seg button.active{background:var(--lime);color:#0A0A0A;}
+  .dur{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--concrete);}
+  .dur b{color:var(--bone);font-weight:600;}
+  .prog{flex:1;height:8px;background:#222;border-radius:99px;overflow:hidden;min-width:120px;cursor:pointer;}
+  .prog i{display:block;height:100%;width:0%;background:var(--lime);border-radius:99px;}
+  .t-time{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--bone);white-space:nowrap;}
+
+  .opts{display:flex;flex-direction:column;gap:10px;}
+  .opt{
+    display:flex;align-items:center;gap:10px;background:var(--panel);
+    border:1px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer;
+    font-size:13px;font-weight:600;
+  }
+  .opt small{display:block;font-weight:400;color:var(--concrete);font-size:11px;margin-top:1px;}
+  .opt input{accent-color:var(--lime);width:17px;height:17px;flex:0 0 auto;}
+  .opt .grow{flex:1;}
+  .about{
+    border:1px solid var(--line);border-radius:var(--radius);padding:16px;
+    background:linear-gradient(180deg,#101010,#0A0A0A);
+  }
+  .about .lockup{width:100%;max-width:340px;display:block;margin:2px auto 12px;}
+  .about p{font-size:12.5px;color:var(--concrete);line-height:1.7;text-align:center;}
+  .about p b{color:var(--bone);}
+  .about p .lime{color:var(--lime);}
+  footer{max-width:1240px;margin:0 auto;padding:0 20px 34px;color:var(--concrete);font-size:11.5px;line-height:1.7;}
+  footer code{font-family:'IBM Plex Mono',monospace;color:#9a9a9a;}
+
+  @media (max-width: 900px){
+    main{grid-template-columns:1fr;padding:16px 14px 40px;gap:22px;}
+    .brand h1{font-size:14px;letter-spacing:.26em;}
+    .pill.hide-m{display:none;}
+    .stage{max-width:420px;}
+  }
+  @media (max-width: 480px){
+    header.top{padding:12px 14px;gap:10px;}
+    .mark{width:38px;height:30px;}
+    .brand p{display:none;}
+    .themes{grid-template-columns:repeat(2,1fr);}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="mark" aria-hidden="true">
+    <svg viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg">
+      <g>
+        <path d="M74 92 L142 222 L204 144 L266 222 L334 92" fill="none" stroke="#F2F0E9" stroke-width="42" stroke-linecap="square" stroke-linejoin="bevel"/>
+        <path d="M164 108 C164 77 187 58 218 58 C249 58 270 76 270 103 C270 126 255 139 231 151 C213 160 205 171 205 190" fill="none" stroke="#F2F0E9" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="192" y="213" width="26" height="26" rx="2" fill="#F2F0E9"/>
+        <path d="M54 190 C82 258 177 270 270 217 C321 188 355 135 348 91" fill="none" stroke="#A3B86C" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M350 57 C354 77 361 84 381 88 C361 92 354 99 350 119 C346 99 339 92 319 88 C339 84 346 77 350 57Z" fill="#A3B86C"/>
+      </g>
+    </svg>
+  </div>
+  <div class="brand">
+    <h1>Bar Chart Race Studio</h1>
+    <p>What if &middot; <b>video vertikal 9:16</b> &middot; siap Reels &amp; TikTok</p>
+  </div>
+  <div class="top-spacer"></div>
+  <span class="pill hide-m"><b>1080&times;1920</b> &middot; 60 FPS</span>
+  <button class="btn-install" id="btn-install" type="button">Install App</button>
+</header>
+
+<main>
+  <!-- ============ PREVIEW ============ -->
+  <section aria-label="Preview">
+    <h2>Preview &middot; 9:16</h2>
+    <div class="stage">
+      <canvas id="race-canvas" width="1080" height="1920" aria-label="Preview bar chart race"></canvas>
+      <div class="sz" id="safezone" aria-hidden="true">
+        <div class="line top"></div><span class="t-top">SAFE ATAS 170px</span>
+        <div class="line bottom"></div><span class="t-bottom">SAFE BAWAH 300px</span>
+        <div class="line right"></div><span class="t-right">KANAN 110px</span>
+      </div>
+      <div class="rec" id="rec-badge"><span class="dot"></span>REC <span id="rec-time">00:00</span></div>
+    </div>
+    <div class="stage-meta">
+      <span>Tahun <span class="year" id="meta-year">2005</span></span>
+      <span>Durasi <b id="meta-dur">37,1 dtk</b> &middot; <b id="meta-theme">neo_brutalist</b></span>
+    </div>
+  </section>
+
+  <!-- ============ CONTROLS ============ -->
+  <div class="panel">
+    <section aria-label="Tema video">
+      <h2>1 &middot; Tema Video</h2>
+      <div class="themes" id="theme-picker" role="group" aria-label="Pilih tema video"></div>
+    </section>
+
+    <section aria-label="Data">
+      <h2>2 &middot; Data &middot; race_data.json</h2>
+      <div class="json-box">
+        <textarea id="json-editor" spellcheck="false" aria-label="Editor JSON data"></textarea>
+        <div class="json-err" id="json-err" role="alert"></div>
+        <div class="json-ok" id="json-ok">Data valid — siap dimainkan.</div>
+        <div class="row">
+          <button class="btn primary" id="btn-apply" type="button">Terapkan Data</button>
+          <button class="btn" id="btn-default" type="button">Load Default (Ep. 1)</button>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Putar dan rekam">
+      <h2>3 &middot; Putar &amp; Rekam</h2>
+      <div class="transport">
+        <div class="t-row">
+          <button class="btn primary big" id="btn-play" type="button">&#9654; Main</button>
+          <button class="btn" id="btn-reset" type="button">Reset</button>
+        </div>
+        <div class="t-row">
+          <div class="prog" id="prog" title="Klik untuk lompat ke waktu"><i id="prog-fill"></i></div>
+          <span class="t-time"><span id="t-cur">0,0</span> / <span id="t-total">37,1</span> dtk</span>
+        </div>
+        <div class="t-row">
+          <div class="seg" id="speed-seg" role="group" aria-label="Kecepatan">
+            <button type="button" data-speed="1" class="active">1&times;</button>
+            <button type="button" data-speed="2">2&times;</button>
+            <button type="button" data-speed="4">4&times;</button>
+          </div>
+          <span class="dur">Estimasi rekam: <b id="dur-est">37,1 dtk</b></span>
+        </div>
+        <div class="t-row">
+          <button class="btn primary big" id="btn-record" type="button">&#9679; Record &amp; Download Video</button>
+        </div>
+        <div class="t-row">
+          <span class="dur" id="rec-hint">Rekaman berhenti otomatis 4 dtk setelah ending card muncul. Format .webm (Chrome/Edge).</span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Opsi">
+      <h2>4 &middot; Opsi</h2>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" id="chk-guides"><span class="grow">Tampilkan safe-zone guide<small>Garis batas aman TikTok/Reels — hanya di preview, tidak ikut terekam.</small></span></label>
+        <label class="opt"><input type="checkbox" id="chk-mute"><span class="grow">Bisukan audio (mute)<small>Tick tahun, whoosh overtake, dan chime ending dimatikan.</small></span></label>
+      </div>
+    </section>
+
+    <section aria-label="Tentang">
+      <div class="about">
+        <img class="lockup" src="./assets/whatifss-primary-lockup.svg" alt="WHATIFSS">
+        <p><b>WHATIFSS</b> — studio simulasi <span class="lime">“what if”</span>. Atur skenario, pilih tema, tekan Main, lalu rekam videonya. 100% lokal di perangkatmu, tanpa akun, tanpa server. Bisa di-install &amp; bekerja offline.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  Estimasi dari berbagai sumber &middot; bukan data resmi BPS / Antam. Data Episode 1 memakai angka perkiraan yang disusun supaya masuk akal (lihat README). File data &amp; generator Python aslinya ada di <code>~/workspace/bar-chart-race-studio/</code>.
+</footer>
+
+<script>
+'use strict';
+/* ================================================================
+   BAR CHART RACE STUDIO — PWA
+   Port browser (Canvas 2D + Web Audio) dari race_generator.py.
+   1080x1920 internal, 60fps, safe zone TikTok/Reels.
+   ================================================================ */
+const W = 1080, H = 1920, FPS = 60;
+const ML = 64, MR = 110, CW = W - MR;          // margin kiri / kanan (safe 110)
+const TOP_SAFE = 170, BOT_SAFE = 300;
+const ROW_Y0 = 726, ROW_H = 92, BAR_H = 54;
+
+/* ---------------- default data: Episode 1 (sama dengan race_data.json) ---------------- */
+const DEFAULT_DATA = {
+  "category": "EKONOMI  •  HARGA-HARGA DI INDONESIA",
+  "endingQuestion": "Menurut lo, 2030 nanti apa yang paling gila naiknya? Tulis di komentar.",
+  "ending_seconds": 3.5,
+  "estimates": true,
+  "fps": 60,
+  "items": [
+    {"base_price": 150000, "name": "Emas Antam 1 Gram", "unit": "gram", "values": [1.0,1.12,1.3,1.6,1.85,2.2,2.6,2.7,2.45,2.4,2.5,2.8,3.0,3.15,3.45,4.4,4.55,4.7,5.1,6.9,9.2,11.33]},
+    {"base_price": 711000, "name": "UMR Jakarta", "unit": "bulan", "values": [1.0,1.1,1.21,1.34,1.47,1.62,1.78,1.96,2.16,2.38,2.62,2.89,3.18,3.5,3.86,4.25,4.68,5.15,5.67,6.25,6.88,7.59]},
+    {"base_price": 850, "name": "Indomie Goreng 1 Bungkus", "unit": "bungkus", "values": [1.0,1.07,1.14,1.23,1.31,1.4,1.49,1.59,1.7,1.82,1.94,2.07,2.2,2.35,2.5,2.66,2.83,3.14,3.36,3.6,3.85,4.12]},
+    {"base_price": 2400, "name": "Bensin Subsidi 1 Liter", "unit": "liter", "values": [1.0,1.0,1.0,2.29,1.88,1.88,1.88,1.88,2.71,3.54,3.17,2.9,3.04,3.21,3.21,3.21,3.21,4.17,4.17,4.17,4.17,4.17]},
+    {"base_price": 4000, "name": "Seporsi Bakso Gerobak", "unit": "porsi", "values": [1.0,1.07,1.15,1.24,1.33,1.43,1.53,1.65,1.77,1.9,2.04,2.19,2.36,2.53,2.72,2.92,3.14,3.37,3.62,3.89,4.18,4.5]},
+    {"base_price": 7000, "name": "Nasi Padang Komplit", "unit": "porsi", "values": [1.0,1.07,1.14,1.22,1.3,1.39,1.48,1.58,1.69,1.81,1.93,2.06,2.2,2.35,2.51,2.68,2.86,3.06,3.27,3.49,3.73,4.0]}
+  ],
+  "milestones": {"2008": "Krisis Finansial Global", "2014": "Harga BBM Naik", "2020": "Pandemi Covid-19", "2024": "Emas Mulai Meroket", "2025": "Lonjakan Emas Berlanjut"},
+  "seconds_per_year": 1.6,
+  "subtitle": "Kelipatan harga sejak 2005  •  2005 = 1,0x",
+  "theme": "neo_brutalist",
+  "title": ["SIAPA YANG NAIKNYA", "PALING GILA?"],
+  "years": [2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026]
+};
+
+/* ---------------- themes (port 1:1 dari race_generator.py) ---------------- */
+const THEMES = {
+  neo_brutalist: {
+    label: "Neo Brutalist", desc: "Kertas krem, border hitam tebal, shadow kotak keras.",
+    bg: "#F6F2E9", ink: "#111111", muted: "#6B675E", panel: "#FFFFFF", accent: "#111111",
+    palette: ["#FACC15", "#3B82F6", "#EF4444", "#22C55E", "#F97316", "#A855F7"],
+    titleFont: "anton", bodyFont: "poppins-bold", numFont: "poppins-extrabold", labelFont: "poppins-bold",
+    border: 4, shadow: 6, bar: "brutal", chip: "#111111",
+    yearColor: "#111111", valueColor: "#111111", nameColor: "#111111",
+    progressTrack: "#D8D2C2", progressFill: "#111111",
+    bannerBg: "#FACC15", bannerInk: "#111111", frame: true, chiptune: false,
+  },
+  pixel_arcade: {
+    label: "Pixel Arcade", desc: "Biru malam retro, grid pixel, bar blok 8-bit, SFX chiptune.",
+    bg: "#0D1128", ink: "#E8ECFF", muted: "#8A93C2", panel: "#151B3D", accent: "#FFD23F",
+    palette: ["#FFD23F", "#00E5FF", "#FF5C5C", "#39FF88", "#FF9F1C", "#C77DFF"],
+    titleFont: "mono-bold", bodyFont: "mono-bold", numFont: "mono-bold", labelFont: "mono-bold",
+    border: 3, shadow: 0, bar: "pixel", chip: "#FFD23F",
+    yearColor: "#FFD23F", valueColor: "#E8ECFF", nameColor: "#E8ECFF",
+    progressTrack: "#232B52", progressFill: "#FFD23F",
+    bannerBg: "#FFD23F", bannerInk: "#0D1128", frame: false, chiptune: true, grid: true,
+  },
+  vintage_news: {
+    label: "Vintage News", desc: "Kertas koran, serif klasik, tinta editorial pekat.",
+    bg: "#EFE8D8", ink: "#2B2620", muted: "#6E6252", panel: "#F7F1E2", accent: "#8B1E1E",
+    palette: ["#8B1E1E", "#1D3557", "#2D5A27", "#2B2B2B", "#6B4423", "#B07D1E"],
+    titleFont: "serif-bold", bodyFont: "serif-bold", numFont: "serif-bold", labelFont: "serif-bold",
+    border: 2, shadow: 0, bar: "vintage", chip: "#8B1E1E",
+    yearColor: "#2B2620", valueColor: "#2B2620", nameColor: "#2B2620",
+    progressTrack: "#D5CBB2", progressFill: "#8B1E1E",
+    bannerBg: "#2B2620", bannerInk: "#EFE8D8", frame: true, chiptune: false, grain: true,
+  },
+  swiss_light: {
+    label: "Swiss Light", desc: "Putih bersih, tahun raksasa, bar pill bergradien.",
+    bg: "#FAFAFA", ink: "#111827", muted: "#9CA3AF", panel: "#FFFFFF", accent: "#111827",
+    palette: ["#D97706", "#2563EB", "#DC2626", "#059669", "#EA580C", "#7C3AED"],
+    titleFont: "poppins-extrabold", bodyFont: "poppins-semibold", numFont: "poppins-bold", labelFont: "poppins-semibold",
+    border: 0, shadow: 0, bar: "pill", chip: "#111827",
+    yearColor: "#111827", valueColor: "#111827", nameColor: "#111827",
+    progressTrack: "#E5E7EB", progressFill: "#111827",
+    bannerBg: "#111827", bannerInk: "#FAFAFA", frame: false, chiptune: false, giantYear: true,
+  },
+};
+
+/* ---------------- font map: nama Python -> webfont ---------------- */
+const FONT_MAP = {
+  "anton":            (s) => `400 ${s}px Anton, sans-serif`,
+  "poppins-black":    (s) => `800 ${s}px Poppins, sans-serif`,
+  "poppins-extrabold":(s) => `800 ${s}px Poppins, sans-serif`,
+  "poppins-bold":     (s) => `700 ${s}px Poppins, sans-serif`,
+  "poppins-semibold": (s) => `600 ${s}px Poppins, sans-serif`,
+  "poppins-medium":   (s) => `400 ${s}px Poppins, sans-serif`,
+  "poppins":          (s) => `400 ${s}px Poppins, sans-serif`,
+  "mono-bold":        (s) => `600 ${s}px "IBM Plex Mono", monospace`,
+  "mono":             (s) => `400 ${s}px "IBM Plex Mono", monospace`,
+  "serif-bold":       (s) => `700 ${s}px "Liberation Serif", Georgia, serif`,
+  "serif":            (s) => `400 ${s}px "Liberation Serif", Georgia, serif`,
+  "sans-bold":        (s) => `700 ${s}px Poppins, sans-serif`,
+};
+const F = (name, size) => (FONT_MAP[name] || FONT_MAP["poppins-bold"])(size);
+
+/* ---------------- utils ---------------- */
+const clamp01 = (f) => Math.max(0, Math.min(1, f));
+function smoothstep(f){ f = clamp01(f); return f * f * (3 - 2 * f); }
+function mulberry32(seed){ let a = seed >>> 0; return function(){ a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function hexRgb(hex){ return [parseInt(hex.slice(1,3),16), parseInt(hex.slice(3,5),16), parseInt(hex.slice(5,7),16)]; }
+function rgbStr(rgb){ return `rgb(${rgb[0]|0},${rgb[1]|0},${rgb[2]|0})`; }
+function lighten(hex, amt=0.45){ const [r,g,b] = hexRgb(hex); return [r+(255-r)*amt, g+(255-g)*amt, b+(255-b)*amt]; }
+function darken(hex, amt=0.25){ const [r,g,b] = hexRgb(hex); return [r*(1-amt), g*(1-amt), b*(1-amt)]; }
+function fmtPrice(rp){
+  if (rp >= 1000000) return ("Rp" + (rp/1000000).toFixed(2) + " Jt").replace(".", ",");
+  if (rp >= 1000) return "Rp" + Math.round(rp).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return "Rp" + Math.round(rp);
+}
+function fmtMult(m){ return m.toFixed(1).replace(".", ",") + "x"; }
+function fmtRpShort(rp){
+  if (rp >= 1000000){ let v = rp/1000000; let s = v.toFixed(2).replace(/0+$/,"").replace(/\.$/,"").replace(".", ","); return "Rp" + s + "jt"; }
+  if (rp >= 1000) return "Rp" + Math.round(rp/1000) + "rb";
+  return "Rp" + Math.round(rp);
+}
+function fmtDur(s){ return s.toFixed(1).replace(".", ","); }
+function fmtClock(s){ const m = Math.floor(s/60), ss = Math.floor(s%60); return String(m).padStart(2,"0") + ":" + String(ss).padStart(2,"0"); }
+
+/* ---------------- audio: Web Audio SFX (sintesis lokal) ---------------- */
+const AudioSys = {
+  ctx: null, master: null, recDest: null, noiseBuf: null, muted: false,
+  ensure(){
+    if (!this.ctx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.muted ? 0 : 1;
+      this.master.connect(this.ctx.destination);
+      this.recDest = this.ctx.createMediaStreamDestination();
+      this.master.connect(this.recDest);
+      const len = Math.floor(this.ctx.sampleRate * 0.5);
+      this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = this.noiseBuf.getChannelData(0);
+      const rng = mulberry32(7);
+      for (let i = 0; i < len; i++) d[i] = rng() * 2 - 1;
+    }
+    if (this.ctx.state === "suspended") this.ctx.resume();
+    return true;
+  },
+  setMuted(m){ this.muted = m; if (this.master) this.master.gain.value = m ? 0 : 1; },
+  _osc(type, freq, dur, amp, when=0){
+    if (!this.ctx) return;
+    const t0 = this.ctx.currentTime + when;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(amp, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(this.master);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  },
+  _sweep(f0, f1, dur, amp, square=false, when=0){
+    if (!this.ctx) return;
+    const t0 = this.ctx.currentTime + when;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = square ? "square" : "sine";
+    o.frequency.setValueAtTime(f0, t0);
+    o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t0 + dur);
+    g.gain.setValueAtTime(amp, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(this.master);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  },
+  tick(chiptune){
+    if (!this.ctx) return;
+    if (chiptune) this._osc("square", 1100, 0.09, 0.22);
+    else this._osc("sine", 1400, 0.09, 0.25);
+  },
+  whoosh(chiptune){
+    if (!this.ctx) return;
+    const t0 = this.ctx.currentTime;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuf;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = "lowpass"; bp.Q.value = 1.2;
+    bp.frequency.setValueAtTime(400, t0);
+    bp.frequency.exponentialRampToValueAtTime(4200, t0 + 0.4);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.06);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.42);
+    src.connect(bp); bp.connect(g); g.connect(this.master);
+    src.start(t0); src.stop(t0 + 0.45);
+    this._sweep(520, 180, 0.14, 0.35, chiptune);
+  },
+  chime(chiptune){
+    if (!this.ctx) return;
+    const type = chiptune ? "square" : "sine";
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, k) => this._osc(type, f, 0.55, 0.3, k * 0.16));
+  },
+};
+</script>
+
+<script>
+'use strict';
+/* ---------------- race engine ---------------- */
+const canvas = document.getElementById('race-canvas');
+const ctx = canvas.getContext('2d');
+const measureCanvas = document.createElement('canvas');
+const measureCtx = measureCanvas.getContext('2d');
+
+function textW(c, s, fnt){ c.font = fnt; return c.measureText(s).width; }
+function fitFont(c, s, name, size, maxW){
+  while (size > 12 && textW(c, s, F(name, size)) > maxW) size -= 2;
+  return F(name, size);
+}
+function measureTracked(c, s, fnt, tracking=3){
+  c.font = fnt;
+  let w = 0;
+  for (const ch of s) w += c.measureText(ch).width + tracking;
+  return w - tracking;
+}
+function drawTracked(c, x, y, s, fnt, fill, tracking=3){
+  c.font = fnt; c.fillStyle = fill; c.textBaseline = 'alphabetic';
+  let cx = x;
+  for (const ch of s){
+    c.fillText(ch, cx, y);
+    cx += c.measureText(ch).width + tracking;
+  }
+  return cx - x - tracking;
+}
+function wrapText(c, s, fnt, maxW){
+  const words = s.split(/\s+/); const lines = []; let cur = '';
+  for (const w of words){
+    const t = (cur + ' ' + w).trim();
+    if (textW(c, t, fnt) <= maxW) cur = t;
+    else { if (cur) lines.push(cur); cur = w; }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+class Race {
+  constructor(data, themeName){
+    this.d = data;
+    this.theme = THEMES[themeName];
+    this.tname = themeName;
+    this.years = data.years;
+    this.items = data.items;
+    this.n = this.items.length;
+    this.spy = parseFloat(data.seconds_per_year || 1.6);
+    this.endS = parseFloat(data.ending_seconds || 3.5);
+    this.raceS = (this.years.length - 1) * this.spy;
+    this.totalS = this.raceS + this.endS;
+    this.vals = this.items.map(it => it.values.map(Number));
+    this.maxFinal = Math.max(...this.vals.map(v => v[v.length - 1]));
+    this.milestones = {};
+    for (const k of Object.keys(data.milestones || {})) this.milestones[parseInt(k, 10)] = data.milestones[k];
+    this.winnerIdx = 0;
+    this.vals.forEach((v, i) => { if (v[v.length-1] > this.vals[this.winnerIdx][this.winnerIdx.length-1]) this.winnerIdx = i; });
+    this.bg = this.buildBg();
+    this.gradients = {};
+    if (this.theme.bar === 'pill') this.buildGradients();
+    // single-line row layout: ukur nama & nilai terlebar, lalu pasang bar
+    const nf = F(this.theme.labelFont, 26), vf = F(this.theme.numFont, 30);
+    let maxName = 0;
+    for (const it of this.items) maxName = Math.max(maxName, textW(measureCtx, it.name, nf));
+    let maxVal = 0;
+    for (const it of this.items){
+      for (const v of [it.values[0], it.values[it.values.length-1]]){
+        const lab = fmtMult(v) + '  (' + fmtPrice(v * it.base_price) + ')';
+        maxVal = Math.max(maxVal, textW(measureCtx, lab, vf));
+      }
+    }
+    this.barX = ML + maxName + 14;
+    this.barMaxW = Math.max(180, CW - 12 - maxVal - this.barX);
+    this._overtakes = null;
+  }
+
+  buildBg(){
+    const th = this.theme;
+    const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+    const c = bg.getContext('2d');
+    c.fillStyle = th.bg; c.fillRect(0, 0, W, H);
+    if (th.grid){
+      c.strokeStyle = '#1B2347'; c.lineWidth = 1;
+      for (let x = 0; x < W; x += 27){ c.beginPath(); c.moveTo(x+.5, 0); c.lineTo(x+.5, H); c.stroke(); }
+      for (let y = 0; y < H; y += 27){ c.beginPath(); c.moveTo(0, y+.5); c.lineTo(W, y+.5); c.stroke(); }
+      c.strokeStyle = '#0A0E22';
+      for (let y = 0; y < H; y += 6){ c.beginPath(); c.moveTo(0, y+.5); c.lineTo(W, y+.5); c.stroke(); }
+    }
+    if (th.grain){
+      const img = c.getImageData(0, 0, W, H);
+      const d = img.data, rng = mulberry32(42);
+      for (let i = 0; i < d.length; i += 4){
+        const n = Math.floor(rng() * 28) - 14;
+        d[i] = Math.max(0, Math.min(255, d[i] + n));
+        d[i+1] = Math.max(0, Math.min(255, d[i+1] + n));
+        d[i+2] = Math.max(0, Math.min(255, d[i+2] + n));
+      }
+      c.putImageData(img, 0, 0);
+    }
+    if (th.frame){
+      const bw = this.tname === 'neo_brutalist' ? 6 : 2;
+      c.strokeStyle = th.ink; c.lineWidth = bw;
+      c.strokeRect(28, 28, W - 58, H - 58);
+    }
+    return bg;
+  }
+
+  buildGradients(){
+    const th = this.theme;
+    th.palette.forEach((col, i) => {
+      const g = document.createElement('canvas'); g.width = 600; g.height = BAR_H;
+      const gc = g.getContext('2d');
+      const grad = gc.createLinearGradient(0, 0, 0, BAR_H);
+      grad.addColorStop(0, rgbStr(lighten(col, 0.35)));
+      grad.addColorStop(1, rgbStr(darken(col, 0.18)));
+      gc.fillStyle = grad; gc.fillRect(0, 0, 600, BAR_H);
+      this.gradients[i] = g;
+    });
+  }
+
+  stateAt(t){
+    const yf = t >= this.raceS ? (this.years.length - 1) : t / this.spy;
+    const i0 = Math.floor(yf), i1 = Math.min(i0 + 1, this.years.length - 1);
+    const frac = smoothstep(yf - i0);
+    const vals = this.vals.map(v => v[i0] * (1 - frac) + v[i1] * frac);
+    const sfrac = smoothstep(smoothstep(smoothstep(yf - i0)));
+    const rankIdx = (arr) => arr.map((v, i) => i).sort((a, b) => arr[b] - arr[a]);
+    const rank0 = rankIdx(this.vals.map(v => v[i0]));
+    const rank1 = rankIdx(this.vals.map(v => v[i1]));
+    const pos0 = new Array(this.n), pos1 = new Array(this.n);
+    rank0.forEach((idx, r) => pos0[idx] = r);
+    rank1.forEach((idx, r) => pos1[idx] = r);
+    const slots = pos0.map((p, i) => p * (1 - sfrac) + pos1[i] * sfrac);
+    const order = slots.map((s, i) => i).sort((a, b) => slots[a] - slots[b]);
+    let dispYear = Math.round(this.years[0] + yf);
+    dispYear = Math.max(this.years[0], Math.min(this.years[this.years.length-1], dispYear));
+    return { vals, slots, order, year: dispYear, progress: Math.min(1, yf / (this.years.length - 1)), yf };
+  }
+
+  overtakeTimes(){
+    if (this._overtakes) return this._overtakes;
+    const times = [];
+    const argmax = (arr) => { let bi = 0; for (let i = 1; i < arr.length; i++) if (arr[i] > arr[bi]) bi = i; return bi; };
+    for (let j = 0; j < this.years.length - 1; j++){
+      const topStart = argmax(this.vals.map(v => v[j]));
+      for (let k = 1; k <= 60; k++){
+        const f = smoothstep(k / 60);
+        const v = this.vals.map(col => col[j] * (1 - f) + col[j+1] * f);
+        if (argmax(v) !== topStart){ times.push(j * this.spy + (k / 60) * this.spy); break; }
+      }
+    }
+    this._overtakes = times;
+    return times;
+  }
+
+  drawCrown(c, cx, top, w=34, h=20, fill='#FACC15', outline='#111111'){
+    const pts = [[cx-w/2, top+h],[cx-w/2, top+h*0.45],[cx-w*0.22, top+h*0.75],[cx, top],[cx+w*0.22, top+h*0.75],[cx+w/2, top+h*0.45],[cx+w/2, top+h]];
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+    c.closePath(); c.fillStyle = fill; c.fill(); c.lineWidth = 2; c.strokeStyle = outline; c.stroke();
+    c.fillStyle = fill; c.fillRect(cx-w/2, top+h-3, w, 3);
+    c.strokeStyle = outline; c.strokeRect(cx-w/2, top+h-3, w, 3);
+  }
+
+  drawBolt(c, cx, cy, s=30, fill='#111111'){
+    const pts = [[cx+s*0.18, cy-s/2],[cx-s*0.32, cy+s*0.08],[cx-s*0.02, cy+s*0.08],[cx-s*0.18, cy+s/2],[cx+s*0.32, cy-s*0.08],[cx+s*0.02, cy-s*0.08]];
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+    c.closePath(); c.fillStyle = fill; c.fill();
+  }
+
+  drawBar(c, x, y, w, color, idx){
+    const th = this.theme, h = BAR_H;
+    if (w < 4) w = 4;
+    if (th.bar === 'brutal'){
+      c.fillStyle = '#111111'; c.fillRect(x+6, y+6, w, h);
+      c.fillStyle = color; c.fillRect(x, y, w, h);
+      c.lineWidth = 4; c.strokeStyle = '#111111'; c.strokeRect(x+2, y+2, w-4, h-4);
+      c.fillStyle = rgbStr(lighten(color, 0.35)); c.fillRect(x+6, y+6, w-12, 8);
+    } else if (th.bar === 'pixel'){
+      const bw = 16, gap = 4;
+      let bx = x;
+      while (bx < x + w){
+        const seg = Math.min(bw, x + w - bx);
+        c.fillStyle = color; c.fillRect(bx, y, seg, h);
+        c.fillStyle = rgbStr(lighten(color, 0.4)); c.fillRect(bx, y, seg, 9);
+        bx += bw + gap;
+      }
+      c.lineWidth = 2; c.strokeStyle = '#2A3560'; c.strokeRect(x+1, y+1, w-2, h-2);
+    } else if (th.bar === 'vintage'){
+      c.fillStyle = color; c.fillRect(x, y, w, h);
+      c.lineWidth = 2; c.strokeStyle = '#2B2620'; c.strokeRect(x+1, y+1, w-2, h-2);
+      c.fillStyle = rgbStr(lighten(color, 0.3)); c.fillRect(x+4, y+5, w-8, 5);
+    } else { // pill
+      c.fillStyle = '#E4E4E4';
+      c.beginPath();
+      if (c.roundRect) c.roundRect(x, y+5, w, h, h/2); else c.rect(x, y+5, w, h);
+      c.fill();
+      const g = this.gradients[idx % th.palette.length];
+      c.save();
+      c.beginPath();
+      if (c.roundRect) c.roundRect(x, y, w, h, h/2); else c.rect(x, y, w, h);
+      c.clip();
+      c.drawImage(g, 0, 0, Math.max(1, Math.ceil(w)), h, x, y, w, h);
+      c.restore();
+    }
+  }
+
+  drawFrame(t){
+    const th = this.theme;
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(this.bg, 0, 0);
+    ctx.textBaseline = 'alphabetic';
+    const st = this.stateAt(Math.min(t, this.raceS));
+    const vals = st.vals, slots = st.slots;
+
+    if (th.giantYear){
+      ctx.font = F('poppins-black', 520);
+      const ys = String(st.year);
+      const tw = ctx.measureText(ys).width;
+      ctx.fillStyle = '#EFEFEF';
+      ctx.fillText(ys, (W - tw) / 2, 880 + 420);
+    }
+
+    // category pill
+    const cat = this.d.category || '';
+    if (cat){
+      const cf = F(th.labelFont, 27);
+      let tw = 0;
+      ctx.font = cf;
+      for (const ch of cat) tw += ctx.measureText(ch).width + 3;
+      tw -= 3;
+      const px = ML, py = 182, ph = 46;
+      if (th.bar === 'brutal'){
+        ctx.fillStyle = '#111111'; ctx.fillRect(px+5, py+5, tw+36, ph);
+        ctx.fillStyle = th.chip; ctx.fillRect(px, py, tw+36, ph);
+        drawTracked(ctx, px+18, py+33, cat, cf, '#FFFFFF', 3);
+      } else if (th.bar === 'pixel'){
+        ctx.fillStyle = '#1B2347'; ctx.fillRect(px, py, tw+36, ph);
+        ctx.lineWidth = 2; ctx.strokeStyle = th.accent; ctx.strokeRect(px+1, py+1, tw+34, ph-2);
+        drawTracked(ctx, px+18, py+33, cat, cf, th.accent, 3);
+      } else {
+        drawTracked(ctx, px, py+33, cat, cf, th.muted, 3);
+      }
+    }
+
+    // title (2 lines, auto-fit)
+    let title = this.d.title;
+    if (typeof title === 'string') title = title.split('\n');
+    const tf = fitFont(ctx, title.reduce((a,b)=> a.length>b.length?a:b, ''), th.titleFont, 96, CW - ML);
+    let ty = 246 + 96;
+    ctx.fillStyle = th.ink;
+    for (const line of title){ ctx.font = tf; ctx.fillText(line, ML, ty); ty += 102; }
+
+    // subtitle
+    ctx.font = F(th.bodyFont, 33); ctx.fillStyle = th.muted;
+    ctx.fillText(this.d.subtitle || '', ML, 458 + 33);
+
+    // big year + progress
+    ctx.font = F(th.titleFont, 140); ctx.fillStyle = th.yearColor;
+    ctx.fillText(String(st.year), ML, 508 + 140);
+    ctx.fillStyle = th.progressTrack; ctx.fillRect(ML, 692, CW - ML, 12);
+    const pw = (CW - ML) * st.progress;
+    if (pw > 2){ ctx.fillStyle = th.progressFill; ctx.fillRect(ML, 692, pw, 12); }
+
+    // bars pass 1 (worst rank first)
+    const maxv = Math.max(...vals) > 0 ? Math.max(...vals) : 1;
+    const nf = F(th.labelFont, 26), vf = F(th.numFont, 30), rf = F(th.numFont, 24);
+    const vrank = new Array(this.n);
+    vals.map((v,i)=>i).sort((a,b)=> vals[b]-vals[a]).forEach((idx,r)=> vrank[idx]=r);
+    if (th.bar === 'vintage'){
+      ctx.strokeStyle = '#C9BFA5'; ctx.lineWidth = 1;
+      for (let k = 0; k < this.n - 1; k++){
+        const dy = ROW_Y0 + (k+1)*ROW_H - 8;
+        ctx.beginPath(); ctx.moveTo(ML, dy); ctx.lineTo(CW, dy); ctx.stroke();
+      }
+    }
+    const barW = {};
+    const worstFirst = vals.map((v,i)=>i).sort((a,b)=> vrank[b]-vrank[a]);
+    for (const idxItem of worstFirst){
+      const it = this.items[idxItem];
+      const slotY = ROW_Y0 + slots[idxItem] * ROW_H;
+      const col = th.palette[idxItem % th.palette.length];
+      const bw = this.barMaxW * (vals[idxItem] / maxv);
+      barW[idxItem] = bw;
+      this.drawBar(ctx, this.barX, slotY + (ROW_H - BAR_H)/2, bw, col, idxItem);
+    }
+    // pass 2: text on top, hide trailing label mid-swap
+    const keepText = {};
+    for (let i = 0; i < this.n; i++){
+      let keep = true;
+      for (let j = 0; j < this.n; j++){
+        if (i !== j && Math.abs(slots[i]-slots[j]) < 0.45 && vrank[j] < vrank[i]){ keep = false; break; }
+      }
+      keepText[i] = keep;
+    }
+    const bestFirst = vals.map((v,i)=>i).sort((a,b)=> vrank[a]-vrank[b]);
+    for (const idxItem of bestFirst){
+      if (!keepText[idxItem]) continue;
+      const it = this.items[idxItem];
+      const slotY = ROW_Y0 + slots[idxItem] * ROW_H;
+      const cy = slotY + ROW_H/2;
+      const col = th.palette[idxItem % th.palette.length];
+      const bw = barW[idxItem];
+      const rank = vrank[idxItem];
+      ctx.font = nf; ctx.fillStyle = th.nameColor;
+      ctx.fillText(it.name, ML, cy + 9);
+      const [r,g,b] = hexRgb(col);
+      const lum = (0.299*r + 0.587*g + 0.114*b) / 255;
+      ctx.font = rf; ctx.fillStyle = lum > 0.55 ? '#111111' : '#FFFFFF';
+      ctx.fillText(String(rank+1), this.barX + 12, cy + 8);
+      if (rank === 0) this.drawCrown(ctx, this.barX + 26, slotY + (ROW_H - BAR_H)/2 - 16, 30, 17);
+      const price = vals[idxItem] * it.base_price;
+      const label = fmtMult(vals[idxItem]) + '  (' + fmtPrice(price) + ')';
+      ctx.font = vf; ctx.fillStyle = th.valueColor;
+      ctx.fillText(label, this.barX + bw + 14, cy + 10);
+    }
+
+    // milestone banner
+    const ms = this.milestones[st.year];
+    if (ms && t < this.raceS){
+      const segStart = (st.year - this.years[0]) * this.spy;
+      const p = (t - segStart) / this.spy;
+      let slide = 0;
+      if (p < 0.18) slide = (1 - smoothstep(p/0.18)) * 46;
+      if (p > 0.9) slide = smoothstep((p-0.9)/0.1) * 46;
+      const bx0 = ML, by0 = 1320 + slide, bw2 = CW - ML, bh = 92;
+      const bf = F(th.bodyFont, 35);
+      const txt = st.year + ': ' + ms;
+      if (th.bar === 'brutal'){
+        ctx.fillStyle = '#111111'; ctx.fillRect(bx0+6, by0+6, bw2, bh);
+        ctx.fillStyle = th.bannerBg; ctx.fillRect(bx0, by0, bw2, bh);
+        ctx.lineWidth = 4; ctx.strokeStyle = '#111111'; ctx.strokeRect(bx0+2, by0+2, bw2-4, bh-4);
+        this.drawBolt(ctx, bx0+44, by0+bh/2, 34, th.bannerInk);
+        ctx.font = bf; ctx.fillStyle = th.bannerInk; ctx.fillText(txt, bx0+76, by0+59);
+      } else if (th.bar === 'pixel'){
+        ctx.fillStyle = th.bannerBg; ctx.fillRect(bx0, by0, bw2, bh);
+        ctx.lineWidth = 3; ctx.strokeStyle = '#E8ECFF'; ctx.strokeRect(bx0+1.5, by0+1.5, bw2-3, bh-3);
+        this.drawBolt(ctx, bx0+44, by0+bh/2, 34, th.bannerInk);
+        ctx.font = bf; ctx.fillStyle = th.bannerInk; ctx.fillText(txt, bx0+76, by0+59);
+      } else if (th.bar === 'vintage'){
+        ctx.fillStyle = th.bannerBg; ctx.fillRect(bx0, by0, bw2, bh);
+        ctx.lineWidth = 2; ctx.strokeStyle = '#EFE8D8'; ctx.strokeRect(bx0+1, by0+1, bw2-2, bh-2);
+        this.drawBolt(ctx, bx0+44, by0+bh/2, 34, th.bannerInk);
+        ctx.font = bf; ctx.fillStyle = th.bannerInk; ctx.fillText(txt, bx0+76, by0+59);
+      } else {
+        ctx.fillStyle = th.bannerBg;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(bx0, by0, bw2, bh, 20); else ctx.rect(bx0, by0, bw2, bh);
+        ctx.fill();
+        this.drawBolt(ctx, bx0+44, by0+bh/2, 34, th.bannerInk);
+        ctx.font = bf; ctx.fillStyle = th.bannerInk; ctx.fillText(txt, bx0+76, by0+59);
+      }
+    }
+
+    // disclaimer
+    if (this.d.estimates){
+      ctx.font = F(this.tname !== 'vintage_news' ? 'poppins-medium' : 'serif', 23);
+      ctx.fillStyle = th.muted;
+      ctx.fillText('Estimasi dari berbagai sumber  •  Bukan data resmi BPS / Antam', ML, 1472 + 23);
+    }
+
+    // ending card
+    if (t >= this.raceS){
+      const a = Math.min(1, (t - this.raceS) / 0.5);
+      ctx.globalAlpha = 0.88 * a; ctx.fillStyle = th.bg; ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+      const w = this.items[this.winnerIdx];
+      const wv = this.vals[this.winnerIdx][this.vals[this.winnerIdx].length-1];
+      const wprice = wv * w.base_price;
+      const cx0 = ML, cx1 = CW, cy0 = 620, cy1 = 1300, ccx = (cx0+cx1)/2;
+      if (th.bar === 'brutal'){
+        ctx.fillStyle = '#111111'; ctx.fillRect(cx0+8, cy0+8, cx1-cx0, cy1-cy0);
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(cx0, cy0, cx1-cx0, cy1-cy0);
+        ctx.lineWidth = 5; ctx.strokeStyle = '#111111'; ctx.strokeRect(cx0+2.5, cy0+2.5, cx1-cx0-5, cy1-cy0-5);
+      } else if (th.bar === 'pixel'){
+        ctx.fillStyle = '#151B3D'; ctx.fillRect(cx0, cy0, cx1-cx0, cy1-cy0);
+        ctx.lineWidth = 4; ctx.strokeStyle = '#FFD23F'; ctx.strokeRect(cx0+2, cy0+2, cx1-cx0-4, cy1-cy0-4);
+      } else if (th.bar === 'vintage'){
+        ctx.fillStyle = '#F7F1E2'; ctx.fillRect(cx0, cy0, cx1-cx0, cy1-cy0);
+        ctx.lineWidth = 2; ctx.strokeStyle = '#2B2620'; ctx.strokeRect(cx0+10, cy0+10, cx1-cx0-20, cy1-cy0-20);
+        ctx.lineWidth = 3; ctx.strokeRect(cx0+1.5, cy0+1.5, cx1-cx0-3, cy1-cy0-3);
+      } else {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(cx0, cy0, cx1-cx0, cy1-cy0, 36); else ctx.rect(cx0, cy0, cx1-cx0, cy1-cy0);
+        ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = '#E5E7EB'; ctx.stroke();
+      }
+      const lf = F(th.labelFont, 30);
+      const lab = 'JUARA #1  •  KENAIKAN TERTINGGI';
+      const lw = measureTracked(ctx, lab, lf, 3);
+      drawTracked(ctx, ccx - lw/2, cy0+70, lab, lf, th.muted, 3);
+      this.drawCrown(ctx, ccx, cy0+100, 92, 52, '#FACC15', th.ink);
+      const wname = w.name.toUpperCase();
+      const wfnt = fitFont(ctx, wname, th.titleFont, 78, cx1-cx0-80);
+      ctx.font = wfnt; ctx.fillStyle = th.ink;
+      ctx.fillText(wname, ccx - ctx.measureText(wname).width/2, cy0+168+78);
+      const mf = F(th.titleFont, 132);
+      const msTxt = fmtMult(wv);
+      ctx.font = mf;
+      let mcol = th.palette[this.winnerIdx % th.palette.length];
+      if (this.tname === 'neo_brutalist') mcol = '#111111';
+      ctx.fillStyle = mcol;
+      ctx.fillText(msTxt, ccx - ctx.measureText(msTxt).width/2, cy0+252+132);
+      const sub = fmtRpShort(w.base_price) + ' jadi ' + fmtRpShort(wprice) + ' dalam 21 tahun';
+      const sbf = F(th.bodyFont, 36);
+      ctx.font = sbf; ctx.fillStyle = th.muted;
+      ctx.fillText(sub, ccx - ctx.measureText(sub).width/2, cy0+402+36);
+      const qf = F(th.bodyFont, 34);
+      const qlines = wrapText(ctx, this.d.endingQuestion || '', qf, cx1-cx0-120);
+      let qy = cy1 - 148 - (qlines.length-1)*44 + 34;
+      ctx.font = qf; ctx.fillStyle = th.ink;
+      for (const ln of qlines){
+        ctx.fillText(ln, ccx - ctx.measureText(ln).width/2, qy);
+        qy += 44;
+      }
+    }
+  }
+}
+</script>
+
+<script>
+'use strict';
+/* ---------------- app state ---------------- */
+const $ = (id) => document.getElementById(id);
+const els = {
+  canvas, play: $('btn-play'), reset: $('btn-reset'), record: $('btn-record'),
+  prog: $('prog'), progFill: $('prog-fill'), tCur: $('t-cur'), tTotal: $('t-total'),
+  metaYear: $('meta-year'), metaDur: $('meta-dur'), metaTheme: $('meta-theme'),
+  durEst: $('dur-est'), recBadge: $('rec-badge'), recTime: $('rec-time'),
+  editor: $('json-editor'), err: $('json-err'), ok: $('json-ok'),
+  guides: $('chk-guides'), mute: $('chk-mute'), safezone: $('safezone'),
+  install: $('btn-install'), recHint: $('rec-hint'),
+};
+
+let race = null;
+let themeName = 'neo_brutalist';
+let simTime = 0;
+let playing = false;
+let speed = 1;
+let lastTs = 0;
+let lastYearShown = null;
+let overtakePtr = 0;
+let chimeDone = false;
+let fontsReady = false;
+
+/* recording */
+let recorder = null, recChunks = [], recording = false, recStream = null, recStartWall = 0, recTimer = null;
+
+function loadRace(data, theme){
+  race = new Race(data, theme);
+  themeName = theme;
+  simTime = 0; playing = false; lastYearShown = null; overtakePtr = 0; chimeDone = false;
+  els.metaDur.textContent = fmtDur(race.totalS) + ' dtk';
+  els.tTotal.textContent = fmtDur(race.totalS);
+  els.metaTheme.textContent = theme;
+  updateDurEst();
+  updatePlayBtn();
+  race.drawFrame(0);
+  updateHud();
+}
+
+function updateDurEst(){
+  if (!race) return;
+  els.durEst.textContent = fmtDur(race.totalS / speed) + ' dtk @' + speed + '×';
+}
+
+function updatePlayBtn(){
+  els.play.innerHTML = playing ? '&#10074;&#10074; Jeda' : '&#9654; Main';
+}
+
+function updateHud(){
+  if (!race) return;
+  const st = race.stateAt(Math.min(simTime, race.raceS));
+  els.metaYear.textContent = st.year;
+  els.tCur.textContent = fmtDur(Math.min(simTime, race.totalS));
+  els.progFill.style.width = (100 * Math.min(simTime, race.totalS) / race.totalS) + '%';
+}
+
+function tickLoop(ts){
+  requestAnimationFrame(tickLoop);
+  if (!race) return;
+  if (playing){
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.1, (ts - lastTs) / 1000);
+    lastTs = ts;
+    const prev = simTime;
+    const cap = recording ? race.raceS + 4 : race.totalS;
+    simTime = Math.min(cap, simTime + dt * speed);
+    const st = race.stateAt(Math.min(simTime, race.raceS));
+    if (lastYearShown !== null && st.year !== lastYearShown){
+      AudioSys.tick(race.theme.chiptune);
+    }
+    lastYearShown = st.year;
+    const ots = race.overtakeTimes();
+    while (overtakePtr < ots.length && ots[overtakePtr] <= simTime){
+      if (ots[overtakePtr] > prev) AudioSys.whoosh(race.theme.chiptune);
+      overtakePtr++;
+    }
+    if (!chimeDone && simTime >= race.raceS){
+      chimeDone = true;
+      AudioSys.chime(race.theme.chiptune);
+    }
+    if (simTime >= cap){
+      playing = false;
+      updatePlayBtn();
+      if (recording) stopRecording(true);
+    }
+  } else {
+    lastTs = 0;
+  }
+  race.drawFrame(simTime);
+  updateHud();
+}
+
+/* ---------------- theme picker ---------------- */
+function buildThemePicker(){
+  const wrap = $('theme-picker');
+  wrap.innerHTML = '';
+  for (const [key, th] of Object.entries(THEMES)){
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'theme-card' + (key === themeName ? ' active' : '');
+    b.dataset.theme = key;
+    const sw = th.palette.slice(0, 4).map(c => `<i style="background:${c}"></i>`).join('');
+    b.innerHTML = `<span class="sw" style="background:${th.bg}">${sw}</span>
+      <span class="nm">${th.label}</span><span class="ds">${th.desc}</span>`;
+    b.addEventListener('click', () => setTheme(key));
+    wrap.appendChild(b);
+  }
+}
+function setTheme(key){
+  if (!THEMES[key] || key === themeName) return;
+  themeName = key;
+  const data = race ? race.d : DEFAULT_DATA;
+  loadRace(data, key);
+  document.querySelectorAll('.theme-card').forEach(el => el.classList.toggle('active', el.dataset.theme === key));
+  els.metaTheme.textContent = key;
+}
+
+/* ---------------- JSON editor + validation ---------------- */
+function showErr(msg){ els.err.textContent = msg; els.err.classList.add('show'); els.ok.classList.remove('show'); }
+function showOk(){ els.err.classList.remove('show'); els.ok.classList.add('show'); }
+function hideMsgs(){ els.err.classList.remove('show'); els.ok.classList.remove('show'); }
+
+function validateData(d){
+  const bad = (field, why) => { throw new Error('Field "' + field + '" bermasalah: ' + why); };
+  if (!d || typeof d !== 'object' || Array.isArray(d)) bad('root', 'harus berupa objek JSON.');
+  if (d.title === undefined) bad('title', 'wajib ada (string atau array 2 baris).');
+  if (typeof d.title !== 'string' && !Array.isArray(d.title)) bad('title', 'harus string atau array string.');
+  if (d.subtitle !== undefined && typeof d.subtitle !== 'string') bad('subtitle', 'harus string.');
+  if (d.category !== undefined && typeof d.category !== 'string') bad('category', 'harus string.');
+  if (!Array.isArray(d.years) || d.years.length < 2 || !d.years.every(y => typeof y === 'number')) bad('years', 'harus array angka, minimal 2 tahun.');
+  if (!Array.isArray(d.items) || d.items.length === 0) bad('items', 'harus array item, minimal 1.');
+  d.items.forEach((it, i) => {
+    if (!it || typeof it.name !== 'string' || !it.name.trim()) bad('items[' + i + '].name', 'nama item wajib string tidak kosong.');
+    if (typeof it.base_price !== 'number' || it.base_price <= 0) bad('items[' + i + '].base_price', 'harus angka > 0 (harga 2005 dalam Rupiah).');
+    if (!Array.isArray(it.values) || it.values.length !== d.years.length) bad('items[' + i + '].values', 'panjang values (' + (Array.isArray(it.values) ? it.values.length : '?') + ') harus sama dengan jumlah years (' + d.years.length + ').');
+    if (!it.values.every(v => typeof v === 'number' && isFinite(v) && v >= 0)) bad('items[' + i + '].values', 'semua nilai harus angka >= 0.');
+  });
+  if (d.seconds_per_year !== undefined && (typeof d.seconds_per_year !== 'number' || d.seconds_per_year <= 0)) bad('seconds_per_year', 'harus angka > 0.');
+  if (d.ending_seconds !== undefined && (typeof d.ending_seconds !== 'number' || d.ending_seconds < 0)) bad('ending_seconds', 'harus angka >= 0.');
+  if (d.theme !== undefined && !THEMES[d.theme]) bad('theme', 'tidak dikenal. Pilihan: ' + Object.keys(THEMES).join(', ') + '.');
+  if (d.milestones !== undefined){
+    if (typeof d.milestones !== 'object' || Array.isArray(d.milestones)) bad('milestones', 'harus objek {tahun: teks}.');
+    for (const k of Object.keys(d.milestones)){
+      if (!/^\d{4}$/.test(k)) bad('milestones', 'kunci "' + k + '" harus tahun 4 digit.');
+      if (typeof d.milestones[k] !== 'string') bad('milestones.' + k, 'teks milestone harus string.');
+    }
+  }
+  if (d.endingQuestion !== undefined && typeof d.endingQuestion !== 'string') bad('endingQuestion', 'harus string.');
+  return d;
+}
+
+function applyData(){
+  hideMsgs();
+  let parsed;
+  try {
+    parsed = JSON.parse(els.editor.value);
+  } catch (e){
+    showErr('JSON tidak valid: ' + e.message + ' — cek kurung/koma di editor.');
+    return false;
+  }
+  try {
+    validateData(parsed);
+  } catch (e){
+    showErr(e.message);
+    return false;
+  }
+  const th = parsed.theme && THEMES[parsed.theme] ? parsed.theme : themeName;
+  loadRace(parsed, th);
+  document.querySelectorAll('.theme-card').forEach(el => el.classList.toggle('active', el.dataset.theme === th));
+  showOk();
+  return true;
+}
+
+/* ---------------- recording ---------------- */
+function pickMime(){
+  const cands = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', ''];
+  for (const m of cands){
+    try { if (m === '' || MediaRecorder.isTypeSupported(m)) return m; } catch (e) { /* next */ }
+  }
+  return '';
+}
+function downloadBlob(blob, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+function startRecording(){
+  if (recording) return;
+  if (!race) return;
+  AudioSys.ensure();
+  simTime = 0; lastYearShown = null; overtakePtr = 0; chimeDone = false;
+  race.drawFrame(0); updateHud();
+  const vStream = canvas.captureStream(FPS);
+  const tracks = [...vStream.getVideoTracks()];
+  if (AudioSys.recDest) tracks.push(...AudioSys.recDest.stream.getAudioTracks());
+  recStream = new MediaStream(tracks);
+  const mime = pickMime();
+  try {
+    recorder = mime ? new MediaRecorder(recStream, { mimeType: mime, videoBitsPerSecond: 14_000_000 }) : new MediaRecorder(recStream);
+  } catch (e){
+    alert('MediaRecorder gagal dimulai: ' + e.message);
+    return;
+  }
+  recChunks = [];
+  recorder.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
+  recorder.onstop = () => {
+    if (!recChunks.length) return;
+    const type = (recorder && recorder.mimeType) || 'video/webm';
+    const ext = type.includes('mp4') ? 'mp4' : 'webm';
+    const blob = new Blob(recChunks, { type });
+    const d = new Date(), p = (n) => String(n).padStart(2, '0');
+    downloadBlob(blob, 'race-' + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.' + ext);
+  };
+  recorder.start(250);
+  recording = true;
+  recStartWall = Date.now();
+  els.recBadge.classList.add('on');
+  els.record.textContent = '■ Stop & Download';
+  els.record.classList.add('danger');
+  els.recHint.textContent = 'Merekam… berhenti otomatis 4 dtk setelah ending card muncul.';
+  recTimer = setInterval(() => { els.recTime.textContent = fmtClock((Date.now() - recStartWall) / 1000); }, 250);
+  playing = true; updatePlayBtn();
+}
+function stopRecording(auto){
+  if (!recording) return;
+  recording = false;
+  clearInterval(recTimer);
+  els.recBadge.classList.remove('on');
+  els.record.textContent = '● Record & Download Video';
+  els.record.classList.remove('danger');
+  els.recHint.textContent = auto
+    ? 'Rekaman selesai — file langsung terunduh.'
+    : 'Rekaman dihentikan — file langsung terunduh.';
+  try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
+  try { if (recStream) recStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+  playing = false; updatePlayBtn();
+}
+
+/* ---------------- wiring ---------------- */
+els.play.addEventListener('click', () => {
+  AudioSys.ensure();
+  if (!race) return;
+  if (playing){ playing = false; updatePlayBtn(); return; }
+  if (simTime >= race.totalS){ simTime = 0; lastYearShown = null; overtakePtr = 0; chimeDone = false; }
+  playing = true; updatePlayBtn();
+});
+els.reset.addEventListener('click', () => {
+  if (recording) stopRecording(false);
+  simTime = 0; playing = false; lastYearShown = null; overtakePtr = 0; chimeDone = false;
+  updatePlayBtn();
+  if (race){ race.drawFrame(0); updateHud(); }
+});
+els.record.addEventListener('click', () => {
+  if (recording){ stopRecording(false); return; }
+  startRecording();
+});
+document.querySelectorAll('#speed-seg button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    speed = parseFloat(btn.dataset.speed);
+    document.querySelectorAll('#speed-seg button').forEach(b => b.classList.toggle('active', b === btn));
+    updateDurEst();
+  });
+});
+els.prog.addEventListener('click', (e) => {
+  if (!race || recording) return;
+  const r = els.prog.getBoundingClientRect();
+  const f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+  simTime = f * race.totalS;
+  lastYearShown = null;
+  overtakePtr = race.overtakeTimes().filter(t => t <= simTime).length;
+  chimeDone = simTime >= race.raceS;
+  race.drawFrame(simTime);
+  updateHud();
+});
+$('btn-apply').addEventListener('click', applyData);
+$('btn-default').addEventListener('click', () => {
+  els.editor.value = JSON.stringify(DEFAULT_DATA, null, 2);
+  applyData();
+});
+els.guides.addEventListener('change', () => els.safezone.classList.toggle('on', els.guides.checked));
+els.mute.addEventListener('change', () => { AudioSys.setMuted(els.mute.checked); });
+
+/* install prompt */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  els.install.classList.add('show');
+});
+els.install.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice.catch(() => {});
+  deferredPrompt = null;
+  els.install.classList.remove('show');
+});
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !window.matchMedia('(display-mode: standalone)').matches){
+  els.install.textContent = 'Install: Share → Add to Home Screen';
+  els.install.classList.add('show');
+  els.install.addEventListener('click', () => alert('Di iPhone: buka menu Share (kotak + panah ke atas) lalu pilih "Add to Home Screen".'));
+}
+
+/* service worker */
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+/* ---------------- init ---------------- */
+const FONT_LOADS = [
+  '400 96px Anton', '800 96px Poppins', '700 96px Poppins', '600 96px Poppins', '400 96px Poppins',
+  '600 30px "IBM Plex Mono"', '400 30px "IBM Plex Mono"',
+  '700 96px "Liberation Serif"', '400 96px "Liberation Serif"',
+  '700 33px Poppins', '600 33px Poppins', '700 33px "Liberation Serif"',
+];
+async function init(){
+  buildThemePicker();
+  els.editor.value = JSON.stringify(DEFAULT_DATA, null, 2);
+  let data = DEFAULT_DATA;
+  try {
+    const res = await fetch('./race_data.json');
+    if (res.ok){
+      const j = await res.json();
+      validateData(j);
+      data = j;
+      els.editor.value = JSON.stringify(j, null, 2);
+    }
+  } catch (e) { /* fallback ke data bawaan */ }
+  try {
+    await Promise.race([
+      Promise.all(FONT_LOADS.map(f => document.fonts.load(f).catch(() => {}))),
+      new Promise(r => setTimeout(r, 2500)),
+    ]);
+    await document.fonts.ready.catch(() => {});
+    fontsReady = true;
+  } catch (e) { fontsReady = false; }
+  const th = data.theme && THEMES[data.theme] ? data.theme : 'neo_brutalist';
+  loadRace(data, th);
+  document.querySelectorAll('.theme-card').forEach(el => el.classList.toggle('active', el.dataset.theme === th));
+  requestAnimationFrame(tickLoop);
+}
+
+/* debug/test handle */
+window.__raceStudio = {
+  get race(){ return race; },
+  get simTime(){ return simTime; },
+  get theme(){ return themeName; },
+  get recording(){ return recording; },
+  get fontsReady(){ return fontsReady; },
+  setTime(t){ simTime = Math.max(0, Math.min(race.totalS, t)); lastYearShown = null; overtakePtr = race.overtakeTimes().filter(x => x <= simTime).length; chimeDone = simTime >= race.raceS; race.drawFrame(simTime); updateHud(); },
+  setTheme,
+  play(){ AudioSys.ensure(); if (simTime >= race.totalS) simTime = 0; playing = true; updatePlayBtn(); },
+  pause(){ playing = false; updatePlayBtn(); },
+  setSpeed(s){ speed = s; },
+  snapshot(){ return canvas.toDataURL('image/png'); },
+};
+
+init();
+</script>
+</body>
+</html>
