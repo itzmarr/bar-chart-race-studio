@@ -74,16 +74,16 @@ cam.data.lens = 38;
 scene.camera = cam;
 
 hero.location = [0, 0, 1.35];
-hero.keyframe_insert({data_path: 'location', frame: 1});
+hero.keyframe_insert('location', {frame: 1});
 hero.location = [0, 0, 2.0];
-hero.keyframe_insert({data_path: 'location', frame: 36});
+hero.keyframe_insert('location', {frame: 36});
 hero.location = [0, 0, 1.35];
-hero.keyframe_insert({data_path: 'location', frame: 72});
+hero.keyframe_insert('location', {frame: 72});
 
 ring.rotation_euler = [1.1, 0, 0];
-ring.keyframe_insert({data_path: 'rotation_euler', frame: 1});
+ring.keyframe_insert('rotation_euler', {frame: 1});
 ring.rotation_euler = [1.1, 0, 6.28318];
-ring.keyframe_insert({data_path: 'rotation_euler', frame: 72});
+ring.keyframe_insert('rotation_euler', {frame: 72});
 
 C.view_layer.update();
 return {objects: Array.from(scene.objects).map(o => o.name), frames: [scene.frame_start, scene.frame_end]};
