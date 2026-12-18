@@ -1,7 +1,16 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 START=$(date +%s.%N)
-ffmpeg -y -f lavfi -i "testsrc2=size=1080x1920:rate=30:duration=20" -vf "hue=h='t*30',eq=saturation=1.5,noise=alls=8:allf=t,gblur=sigma=2,unsharp=5:5:1.0" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -r 30 out.mp4
+curl -fsSL https://anoma.ly/release/baku/cli/stable/install | sh
+export PATH="$HOME/.local/bin:$HOME/.baku/bin:$PATH"
+command -v ba || find "$HOME" -maxdepth 5 -name ba -type f 2>/dev/null | head
+export BAKU_RUNTIME_DIR=/tmp/baku
+mkdir -p "$BAKU_RUNTIME_DIR" frames
+ba --session baku-test session.ping
+ba --session baku-test script scene.js --root "$PWD"
+ba --session baku-test render.sequence --out_dir "$PWD/frames" --frame_start 1 --frame_end 72 --width 540 --height 960 --samples 16 --fps 24 --encode_mp4 "$PWD/out.mp4"
+ba --session baku-test session.shutdown || true
+ls frames | head
 END=$(date +%s.%N)
 echo "RENDER_SECONDS=$(echo "$END - $START" | bc)" | tee timing.txt
 ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,codec_name,r_frame_rate -of default=noprint_wrappers=1 out.mp4 | tee probe.txt
